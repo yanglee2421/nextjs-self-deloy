@@ -446,7 +446,6 @@
 .left-px {
   left: 1px;
 }
-
 .inset-1 {
   inset: 0.25rem;
 }
@@ -474,7 +473,7 @@
   bottom: 0.25rem;
 }
 .left-1 {
-  left: 0;
+  left: 0.25rem;
 }
 .inset-2 {
   inset: 0.5rem;
@@ -1462,4 +1461,286 @@
 }
 .z-auto {
   z-index: auto;
+}
+.basis-0 {
+  flex-basis: 0px;
+}
+.basis-1 {
+  flex-basis: 0.25rem;
+}
+.basis-2 {
+  flex-basis: 0.5rem;
+}
+.basis-3 {
+  flex-basis: 0.75rem;
+}
+.basis-4 {
+  flex-basis: 1rem;
+}
+.basis-5 {
+  flex-basis: 1.25rem;
+}
+.basis-6 {
+  flex-basis: 1.5rem;
+}
+.basis-7 {
+  flex-basis: 1.75rem;
+}
+.basis-8 {
+  flex-basis: 2rem;
+}
+.basis-9 {
+  flex-basis: 2.25rem;
+}
+.basis-10 {
+  flex-basis: 2.5rem;
+}
+.basis-11 {
+  flex-basis: 2.75rem;
+}
+.basis-12 {
+  flex-basis: 3rem;
+}
+.basis-14 {
+  flex-basis: 3.5rem;
+}
+.basis-16 {
+  flex-basis: 4rem;
+}
+.basis-20 {
+  flex-basis: 5rem;
+}
+.basis-24 {
+  flex-basis: 6rem;
+}
+.basis-28 {
+  flex-basis: 7rem;
+}
+.basis-32 {
+  flex-basis: 8rem;
+}
+.basis-36 {
+  flex-basis: 9rem;
+}
+.basis-40 {
+  flex-basis: 10rem;
+}
+.basis-44 {
+  flex-basis: 11rem;
+}
+.basis-48 {
+  flex-basis: 12rem;
+}
+.basis-52 {
+  flex-basis: 13rem;
+}
+.basis-56 {
+  flex-basis: 14rem;
+}
+.basis-60 {
+  flex-basis: 15rem;
+}
+.basis-64 {
+  flex-basis: 16rem;
+}
+.basis-72 {
+  flex-basis: 18rem;
+}
+.basis-80 {
+  flex-basis: 20rem;
+}
+.basis-96 {
+  flex-basis: 24rem;
+}
+.basis-auto {
+  flex-basis: auto;
+}
+.basis-px {
+  flex-basis: 1px;
+}
+.basis-50 {
+  flex-basis: 50%;
+}
+.basis-25 {
+  flex-basis: 25%;
+}
+.basis-75 {
+  flex-basis: 75%;
+}
+.basis-full {
+  flex-basis: 100%;
+}
+.flex-row {
+  flex-direction: row;
+}
+.flex-row-reverse {
+  flex-direction: row-reverse;
+}
+.flex-col {
+  flex-direction: column;
+}
+.flex-col-reverse {
+  flex-direction: column-reverse;
+}
+.flex-wrap {
+  flex-wrap: wrap;
+}
+.flex-wrap-reverse {
+  flex-wrap: wrap-reverse;
+}
+.flex-nowrap {
+  flex-wrap: nowrap;
+}
+.flex-1 {
+  flex: 1 1 0%;
+}
+.flex-auto {
+  flex: 1 1 auto;
+}
+.flex-initial {
+  flex: 0 1 auto;
+}
+.flex-none {
+  flex: none;
+}
+.grow {
+  flex-grow: 1;
+}
+.grow-0 {
+  flex-grow: 0;
+}
+.shrink {
+  flex-shrink: 1;
+}
+.shrink-0 {
+  flex-shrink: 0;
+}
+.order-1 {
+  order: 1;
+}
+.order-2 {
+  order: 2;
+}
+.order-3 {
+  order: 3;
+}
+.order-4 {
+  order: 4;
+}
+.order-5 {
+  order: 5;
+}
+.order-6 {
+  order: 6;
+}
+.order-7 {
+  order: 7;
+}
+.order-8 {
+  order: 8;
+}
+.order-9 {
+  order: 9;
+}
+.order-10 {
+  order: 10;
+}
+.order-11 {
+  order: 11;
+}
+.order-12 {
+  order: 12;
+}
+.order-first {
+  order: -9999;
+}
+.order-last {
+  order: 9999;
+}
+.order-none {
+  order: 0;
+}
+.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+.grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid-cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid-cols-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.grid-cols-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.grid-cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.grid-cols-7 {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.grid-cols-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.grid-cols-9 {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.grid-cols-10 {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+.grid-cols-11 {
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+}
+.grid-cols-12 {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.grid-cols-none {
+  grid-template-columns: none;
+}
+.grid-cols-subgrid {
+  grid-template-columns: subgrid;
+}
+.col-auto {
+  grid-column: auto;
+}
+.col-span-1 {
+  grid-column: span 1 / span 1;
+}
+.col-span-2 {
+  grid-column: span 2 / span 2;
+}
+.col-span-3 {
+  grid-column: span 3 / span 3;
+}
+.col-span-4 {
+  grid-column: span 4 / span 4;
+}
+.col-span-5 {
+  grid-column: span 5 / span 5;
+}
+.col-span-6 {
+  grid-column: span 6 / span 6;
+}
+.col-span-7 {
+  grid-column: span 7 / span 7;
+}
+.col-span-8 {
+  grid-column: span 8 / span 8;
+}
+.col-span-9 {
+  grid-column: span 9 / span 9;
+}
+.col-span-10 {
+  grid-column: span 10 / span 10;
+}
+.col-span-11 {
+  grid-column: span 11 / span 11;
+}
+.col-span-12 {
+  grid-column: span 12 / span 12;
+}
+.col-span-full {
+  grid-column: 1 / -1;
 }
