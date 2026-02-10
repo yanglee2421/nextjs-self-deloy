@@ -5,7 +5,7 @@ type User = {};
 
 export const useGlobalStore = defineStore("global", () => {
   const mode = Vue.ref("system");
-  const user = Vue.ref<User | null>(null);
+  const user = Vue.ref<User | null>({});
 
   return { mode, user };
 });

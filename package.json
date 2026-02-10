@@ -15,6 +15,7 @@
     "@dcloudio/uni-mp-weixin": "3.0.0-4080420251103001",
     "@tanstack/vue-form": "^1.28.0",
     "@tanstack/vue-query": "^5.92.9",
+    "abortcontroller-polyfill": "^1.7.8",
     "pinia": "^3.0.4",
     "vue": "^3.5.28",
     "zod": "^4.3.6"

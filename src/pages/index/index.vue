@@ -1,11 +1,28 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import * as Vue from "vue";
 import AuthGuard from "@/components/AuthGuard.vue";
 import LoadingScreen from "@/components/LoadingScreen.vue";
 import { useGlobalStore } from "@/stores/global";
+import { useQuery, useQueryClient } from "@tanstack/vue-query";
 
 const globalStore = useGlobalStore();
-const title = ref("Hello");
+const title = Vue.ref("Hello World");
+
+const query = useQuery({
+  queryKey: ["todos"],
+  queryFn: async () => {
+    console.log("queryFn");
+    const restult = await uni.request({
+      url: "https://jsonplaceholder.typicode.com/todos/1",
+    });
+
+    console.log("queryFn");
+
+    return restult.data;
+  },
+});
+
+const queryClient = useQueryClient();
 </script>
 
 <template>
@@ -13,40 +30,20 @@ const title = ref("Hello");
     <template #fallback>
       <LoadingScreen />
     </template>
-    <view class="content">
-      <image class="logo" src="/static/logo.png" />
+    <view class="h-full p-4">
+      <view class="flex justify-center">
+        <image class="logo" src="/static/logo.png" />
+      </view>
       <view class="text-area">
         <text class="title">{{ title }}</text>
       </view>
-      <button @click="globalStore.user = null">Logout</button>
+      <button @click="globalStore.user = null" class="p-0 m-0">Logout</button>
+      <button @click="query.refetch()" class="p-0 m-0">refetch</button>
+      <view>
+        <text>{{ query.status }}</text>
+      </view>
     </view>
   </AuthGuard>
 </template>
 
-<style>
-.content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.logo {
-  height: 200rpx;
-  width: 200rpx;
-  margin-top: 200rpx;
-  margin-left: auto;
-  margin-right: auto;
-  margin-bottom: 50rpx;
-}
-
-.text-area {
-  display: flex;
-  justify-content: center;
-}
-
-.title {
-  font-size: 36rpx;
-  color: #8f8f94;
-}
-</style>
+<style></style>

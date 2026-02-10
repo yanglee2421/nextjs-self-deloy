@@ -7,4 +7,11 @@ const globalStore = useGlobalStore();
 provide("appName", { globalStore });
 </script>
 
-<style></style>
+<style scoped>
+:global(page) {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  height: 100%;
+}
+</style>
