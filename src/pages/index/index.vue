@@ -1,15 +1,26 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import AuthGuard from "@/components/AuthGuard.vue";
+import LoadingScreen from "@/components/LoadingScreen.vue";
+import { useGlobalStore } from "@/stores/global";
+
+const globalStore = useGlobalStore();
 const title = ref("Hello");
 </script>
 
 <template>
-  <view class="content">
-    <image class="logo" src="/static/logo.png" />
-    <view class="text-area">
-      <text class="title">{{ title }}</text>
+  <AuthGuard>
+    <template #fallback>
+      <LoadingScreen />
+    </template>
+    <view class="content">
+      <image class="logo" src="/static/logo.png" />
+      <view class="text-area">
+        <text class="title">{{ title }}</text>
+      </view>
+      <button @click="globalStore.user = null">Logout</button>
     </view>
-  </view>
+  </AuthGuard>
 </template>
 
 <style>
