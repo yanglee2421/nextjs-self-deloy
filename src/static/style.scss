@@ -1327,7 +1327,18 @@
   top: auto;
   bottom: auto;
 }
-
+.inset-y-25 {
+  top: 25%;
+  bottom: 25%;
+}
+.inset-y-50 {
+  top: 50%;
+  bottom: 50%;
+}
+.inset-y-75 {
+  top: 75%;
+  bottom: 75%;
+}
 .inset-y-full {
   top: 100%;
   bottom: 100%;
@@ -1335,42 +1346,90 @@
 .start-auto {
   inset-inline-start: auto;
 }
-
+.start-25 {
+  inset-inline-start: 25%;
+}
+.start-50 {
+  inset-inline-start: 50%;
+}
+.start-75 {
+  inset-inline-start: 75%;
+}
 .start-full {
   inset-inline-start: 100%;
 }
 .end-auto {
   inset-inline-end: auto;
 }
-
+.end-25 {
+  inset-inline-end: 25%;
+}
+.end-50 {
+  inset-inline-end: 50%;
+}
+.end-75 {
+  inset-inline-end: 75%;
+}
 .end-full {
   inset-inline-end: 100%;
 }
 .top-auto {
   top: auto;
 }
-
+.top-25 {
+  top: 25%;
+}
+.top-50 {
+  top: 50%;
+}
+.top-75 {
+  top: 75%;
+}
 .top-full {
   top: 100%;
 }
 .right-auto {
   right: auto;
 }
-
+.right-25 {
+  right: 25%;
+}
+.right-50 {
+  right: 50%;
+}
+.right-75 {
+  right: 75%;
+}
 .right-full {
   right: 100%;
 }
 .bottom-auto {
   bottom: auto;
 }
-
+.bottom-25 {
+  bottom: 25%;
+}
+.bottom-50 {
+  bottom: 50%;
+}
+.bottom-75 {
+  bottom: 75%;
+}
 .bottom-full {
   bottom: 100%;
 }
 .left-auto {
   left: auto;
 }
-
+.left-25 {
+  left: 25%;
+}
+.left-50 {
+  left: 50%;
+}
+.left-75 {
+  left: 75%;
+}
 .left-full {
   left: 100%;
 }
