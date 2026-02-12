@@ -63,7 +63,7 @@ const handleFocus = (value: boolean) => {
   </AuthGuard>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .button {
   display: flex;
   justify-content: center;
@@ -74,28 +74,30 @@ const handleFocus = (value: boolean) => {
   border-width: 1px;
   border-color: transparent;
   border-style: solid;
-  border-radius: $uni-border-radius-base;
+  border-radius: var(--uni-border-radius-base);
 
-  background-color: $uni-color-primary;
+  background-color: var(--uni-color-primary);
 
   outline-style: none;
 
-  color: $uni-text-color-inverse;
-  font-size: $uni-font-size-base;
+  color: var(--uni-text-color-inverse);
+  font-size: var(--uni-font-size-base);
   font-weight: 600;
+}
 
-  &:hover {
-    background-color: #4f46e5;
-  }
-  &:active {
-    background-color: #4338ca;
-  }
-  &[disabled] {
-    background-color: #818cf8;
-    opacity: $uni-opacity-disabled;
+.button:hover {
+  background-color: #4f46e5;
+}
 
-    color: $uni-text-color-disable;
-  }
+.button:active {
+  background-color: #4338ca;
+}
+
+.button[disabled] {
+  background-color: #818cf8;
+  opacity: var(--uni-opacity-disabled);
+
+  color: var(--uni-text-color-disable);
 }
 .input-wrapper {
   position: relative;
@@ -103,21 +105,21 @@ const handleFocus = (value: boolean) => {
   border-color: #c8c7cc;
   border-width: 1px;
   border-style: solid;
-  border-bottom-color: $uni-text-color-disable;
-  border-radius: $uni-border-radius-base;
+  border-bottom-color: var(--uni-text-color-disable);
+  border-radius: var(--uni-border-radius-base);
 
-  background-color: $uni-bg-color;
+  background-color: var(--uni-bg-color);
 
   outline: none;
 }
 .search-bar {
   border: 0;
 
-  color: $uni-text-color;
+  color: var(--uni-text-color);
+}
 
-  &::placeholder {
-    color: $uni-text-color-placeholder;
-  }
+.search-bar::placeholder {
+  color: var(--uni-text-color-placeholder);
 }
 .input-suffix {
   position: absolute;
@@ -125,20 +127,20 @@ const handleFocus = (value: boolean) => {
   right: -1px;
   bottom: -1px;
 
-  height: $uni-border-radius-base;
+  height: var(--uni-border-radius-base);
   border: 0;
   border-bottom-style: solid;
-  border-bottom-color: $uni-color-primary;
+  border-bottom-color: var(--uni-color-primary);
   border-width: var(--height);
-  border-bottom-left-radius: $uni-border-radius-base;
-  border-bottom-right-radius: $uni-border-radius-base;
+  border-bottom-left-radius: var(--uni-border-radius-base);
+  border-bottom-right-radius: var(--uni-border-radius-base);
 
   transform: scaleX(0);
   transition: transform 0.2s;
-  clip-path: inset(calc(100% - #{$uni-border-radius-base} / 2) 0px 0px);
+  clip-path: inset(calc(100% - var(--uni-border-radius-base) / 2) 0px 0px);
+}
 
-  &.focus {
-    transform: scaleX(1);
-  }
+.input-suffix.focus {
+  transform: scaleX(1);
 }
 </style>

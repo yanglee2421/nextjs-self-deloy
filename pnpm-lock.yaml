@@ -60,9 +60,6 @@ importers:
       prettier:
         specifier: ^3.8.1
         version: 3.8.1
-      sass:
-        specifier: ^1.97.3
-        version: 1.97.3
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -6468,6 +6465,7 @@ snapshots:
   chokidar@4.0.3:
     dependencies:
       readdirp: 4.1.2
+    optional: true
 
   ci-info@3.9.0: {}
 
@@ -6985,7 +6983,8 @@ snapshots:
 
   ieee754@1.2.1: {}
 
-  immutable@5.1.4: {}
+  immutable@5.1.4:
+    optional: true
 
   import-local@3.2.0:
     dependencies:
@@ -7970,7 +7969,8 @@ snapshots:
     dependencies:
       picomatch: 2.3.1
 
-  readdirp@4.1.2: {}
+  readdirp@4.1.2:
+    optional: true
 
   regenerate-unicode-properties@10.2.2:
     dependencies:
@@ -8079,6 +8079,7 @@ snapshots:
       source-map-js: 1.2.1
     optionalDependencies:
       '@parcel/watcher': 2.5.6
+    optional: true
 
   sax@1.4.4: {}
 

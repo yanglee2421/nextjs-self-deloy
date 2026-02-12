@@ -8,6 +8,8 @@ import {
   focusManager,
 } from "@tanstack/vue-query";
 import App from "./App.vue";
+import "./uni.css";
+import "@/static/style.css";
 
 export const createApp = () => {
   const pinia = createPinia();
