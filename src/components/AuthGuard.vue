@@ -2,6 +2,11 @@
 import * as Vue from 'vue'
 import { useGlobalStore } from '@/stores/global'
 
+defineOptions({
+  virtualHost: true,
+  styleIsolation: 'shared',
+})
+
 const globalStore = useGlobalStore()
 const user = globalStore.user
 
@@ -12,7 +17,7 @@ Vue.watchPostEffect(() => {
     return
 
   uni.navigateTo({
-    url: '/pages/login/index',
+    url: '/pages/login',
   })
 })
 </script>

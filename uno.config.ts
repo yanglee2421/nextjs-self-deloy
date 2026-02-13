@@ -8,7 +8,12 @@ import {
 
 export default defineConfig({
   presets: [
-    presetUni(),
+    presetUni({
+      attributify: {
+        prefix: 'uno-',
+        prefixedOnly: true,
+      },
+    }),
     presetIcons({
       scale: 1.2,
       warn: true,

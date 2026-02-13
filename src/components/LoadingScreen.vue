@@ -1,9 +1,16 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+defineOptions({
+  virtualHost: true,
+  styleIsolation: 'shared',
+})
+</script>
 
 <template>
   <view
-    class="fixed flex flex-col items-center justify-center inset-0 bg-white"
+    uno-flex="~ col"
+    uno-bg="transparent"
+    class="fixed inset-0 z-36 size-screen items-center justify-center"
   >
-    <text>Loading...</text>
+    <WdLoading size="48" />
   </view>
 </template>

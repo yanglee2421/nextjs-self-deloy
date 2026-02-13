@@ -5,7 +5,8 @@
 
 type _LocationUrl =
   "/pages/index" |
-  "/pages/hi";
+  "/pages/hi" |
+  "/pages/login";
 
 interface NavigateToOptions {
   url: _LocationUrl;
