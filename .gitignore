@@ -40,7 +40,7 @@ manifest.json
 /coverage
 
 # next.js
-/.next/
+.next/
 /out/
 
 # production
