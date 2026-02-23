@@ -3,7 +3,19 @@
   "type": "module",
   "version": "0.0.0",
   "private": true,
+  "description": "Uni-app WeChat Mini Program project",
+  "author": "yanglee2421",
   "license": "MIT",
+  "homepage": "https://gitcode.com/zygd/uni-mp-wechat/blob/main/README.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitcode.com/zygd/uni-mp-wechat.git",
+    "directory": "/packages/uniapp"
+  },
+  "bugs": {
+    "url": "https://gitcode.com/zygd/uni-mp-wechat/issues",
+    "email": "yanglee2421@outlook.com"
+  },
   "scripts": {
     "dev": "unh dev",
     "build": "unh build",
