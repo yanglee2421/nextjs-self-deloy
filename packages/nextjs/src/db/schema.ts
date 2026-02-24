@@ -5,47 +5,50 @@ export type UserInfo = typeof userTable.$inferSelect;
 export type ChargingCabinet = typeof chargingCabinetTable.$inferSelect;
 export type ChargingSocket = typeof chargingSocketTable.$inferSelect;
 
-const { pgTable, integer, varchar, decimal, timestamp, pgEnum, boolean } = p;
-const socketTypeEnum = pgEnum("socket_type", ["fast", "slow", "compatible"]);
-const socketStatusEnum = pgEnum("socket_status", [
+const { pgTable, integer, varchar, decimal, timestamp, boolean } = p;
+export const socketTypeEnum = p.pgEnum("socket_type", [
+  "fast",
+  "slow",
+  "compatible",
+]);
+export const socketStatusEnum = p.pgEnum("socket_status", [
   "available",
   "in_use",
   "fault",
   "maintenance",
 ]);
-const chargingStatusEnum = pgEnum("charging_status", [
+export const chargingStatusEnum = p.pgEnum("charging_status", [
   "available",
   "maintenance",
   "fault",
 ]);
-const paymentStatusEnum = pgEnum("payment_status", [
+export const paymentStatusEnum = p.pgEnum("payment_status", [
   "pending",
   "paid",
   "failed",
   "refunded",
 ]);
-const orderStatusEnum = p.pgEnum("order_status", [
+export const orderStatusEnum = p.pgEnum("order_status", [
   "pending",
   "in_progress",
   "completed",
   "cancelled",
 ]);
-const paymentTypeEnum = p.pgEnum("payment_type", [
+export const paymentTypeEnum = p.pgEnum("payment_type", [
   "charge_balance",
   "wechat_pay",
   "ali_pay",
 ]);
-const deviceMaintenanceTypeEnum = p.pgEnum("device_maintenance_type", [
+export const deviceMaintenanceTypeEnum = p.pgEnum("device_maintenance_type", [
   "fault_report",
   "routine_maintenance",
   "fault_repair",
 ]);
-const deviceMaintenanceStatusEnum = p.pgEnum("device_maintenance_status", [
-  "pending",
-  "in_progress",
-  "completed",
-]);
-const userFeedbackEnum = p.pgEnum("user_feedback_status", [
+export const deviceMaintenanceStatusEnum = p.pgEnum(
+  "device_maintenance_status",
+  ["pending", "in_progress", "completed"],
+);
+export const userFeedbackEnum = p.pgEnum("user_feedback_status", [
   "pending",
   "replied",
   "resolved",
@@ -69,22 +72,19 @@ export const userTable = pgTable("users", {
 });
 
 export const chargingCabinetTable = pgTable("charging_cabinets", {
-  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
-  cabinet_code: varchar("cabinet_code", { length: 30 }).notNull().unique(),
-  province: varchar("province", { length: 20 }),
-  city: varchar("city", { length: 20 }),
-  district: varchar("district", { length: 20 }),
-  detail_address: varchar("detail_address", { length: 255 }),
-  longitude: decimal("longitude", { precision: 10, scale: 6 }),
-  latitude: decimal("latitude", { precision: 10, scale: 6 }),
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  cabinet_code: varchar({ length: 30 }).notNull().unique(),
+  province: varchar({ length: 20 }),
+  city: varchar({ length: 20 }),
+  district: varchar({ length: 20 }),
+  detail_address: varchar({ length: 255 }),
+  longitude: decimal({ precision: 10, scale: 6 }),
+  latitude: decimal({ precision: 10, scale: 6 }),
   status: chargingStatusEnum().notNull().default("available"),
-  create_time: timestamp("create_time", {
-    withTimezone: true,
-    mode: "string",
-  })
+  create_time: timestamp({ withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
-  update_time: timestamp("update_time", {
+  update_time: timestamp({
     withTimezone: true,
     mode: "string",
   })
