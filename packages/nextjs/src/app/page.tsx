@@ -4,7 +4,7 @@ import * as schema from "../db/schema";
 import { revalidatePath } from "next/cache";
 
 export default async function Home() {
-  const query = await db.select().from(schema.usersTable);
+  const query = await db.select().from(schema.userInfoTable);
 
   return (
     <div>
@@ -13,11 +13,12 @@ export default async function Home() {
           "use server";
 
           const result = await db
-            .insert(schema.usersTable)
+            .insert(schema.userInfoTable)
             .values({
-              name: "John Doe11",
-              age: 30,
-              email: "yanglee2421@gmail.com",
+              phone: "1234567890",
+              password: "password",
+              nickname: "John Doe",
+              real_name: "Johnathan Doe",
             })
             .returning();
 
@@ -30,9 +31,7 @@ export default async function Home() {
       </form>
       <ul>
         {query.map((user) => (
-          <li key={user.id}>
-            {user.name} - {user.age} - {user.email}
-          </li>
+          <li key={user.id}></li>
         ))}
       </ul>
     </div>
