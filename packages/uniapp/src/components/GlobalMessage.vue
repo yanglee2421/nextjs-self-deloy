@@ -1,9 +1,8 @@
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
 import { deepClone, isFunction } from 'wot-design-uni/components/common/util'
-import { getCurrentPath } from '@/lib/utils'
 
 const { messageOptions, currentPage } = storeToRefs(useGlobalMessage())
+
 const messageBox = useMessage('globalMessage')
 const currentPath = getCurrentPath()
 

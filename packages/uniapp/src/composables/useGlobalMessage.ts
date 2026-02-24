@@ -1,6 +1,5 @@
 import type { MessageOptions, MessageResult } from 'wot-design-uni/components/wd-message-box/types'
 import { defineStore } from 'pinia'
-import { getCurrentPath } from '@/lib/utils'
 
 export type GlobalMessageOptions = MessageOptions & {
   success?: (res: MessageResult) => void

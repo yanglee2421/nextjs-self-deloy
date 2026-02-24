@@ -1,9 +1,8 @@
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
-import { getCurrentPath } from '@/lib/utils'
-
 const { loadingOptions, currentPage } = storeToRefs(useGlobalLoading())
+
 const { close: closeGlobalLoading } = useGlobalLoading()
+
 const loading = useToast('globalLoading')
 const currentPath = getCurrentPath()
 

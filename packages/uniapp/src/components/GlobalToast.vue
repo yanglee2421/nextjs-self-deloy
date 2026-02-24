@@ -1,7 +1,4 @@
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
-import { getCurrentPath } from '@/lib/utils'
-
 const { toastOptions, currentPage } = storeToRefs(useGlobalToast())
 
 const { close: closeGlobalToast } = useGlobalToast()

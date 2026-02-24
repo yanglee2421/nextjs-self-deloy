@@ -1,23 +1,16 @@
-<script setup lang="ts">
-defineOptions({
-  virtualHost: true,
-  styleIsolation: 'shared',
-})
+<script lang="ts" setup>
+</script>
 
-const { themeVars, theme } = useManualTheme()
+<script lang="ts">
+export default {
+  options: {
+    addGlobalClass: true,
+    virtualHost: true,
+    styleIsolation: 'shared',
+  },
+}
 </script>
 
 <template>
-  <WdConfigProvider :theme-vars="themeVars" :theme="theme" :custom-class="`page-wraper ${theme}`">
-    <slot />
-    <WdNotify />
-    <WdMessageBox />
-    <WdToast />
-    <GlobalLoading />
-    <GlobalMessage />
-    <GlobalToast />
-    <!-- #ifdef MP-WEIXIN -->
-    <PrivacyPopup />
-    <!-- #endif -->
-  </WdConfigProvider>
+  <slot />
 </template>

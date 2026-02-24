@@ -1,8 +1,8 @@
 <script setup lang="ts">
-onLaunch(() => { })
+onLaunch(() => {})
 </script>
 
-<style>
+<style lang="scss">
 .page-wraper {
   min-height: calc(100vh - var(--window-top));
   box-sizing: border-box;

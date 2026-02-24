@@ -1,4 +1,5 @@
 import { presetUni } from '@uni-helper/unocss-preset-uni'
+
 import {
   defineConfig,
   presetIcons,
@@ -9,10 +10,7 @@ import {
 export default defineConfig({
   presets: [
     presetUni({
-      attributify: {
-        prefix: 'uno-',
-        prefixedOnly: true,
-      },
+      attributify: false,
     }),
     presetIcons({
       scale: 1.2,
@@ -27,5 +25,8 @@ export default defineConfig({
       // },
     }),
   ],
-  transformers: [transformerDirectives(), transformerVariantGroup()],
+  transformers: [
+    transformerDirectives(),
+    transformerVariantGroup(),
+  ],
 })

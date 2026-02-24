@@ -1,6 +1,5 @@
 import type { ToastOptions } from 'wot-design-uni/components/wd-toast/types'
 import { defineStore } from 'pinia'
-import { getCurrentPath } from '@/lib/utils'
 
 interface GlobalToast {
   toastOptions: ToastOptions
