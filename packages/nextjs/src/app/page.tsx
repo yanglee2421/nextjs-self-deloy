@@ -4,7 +4,7 @@ import * as schema from "../db/schema";
 import { revalidatePath } from "next/cache";
 
 export default async function Home() {
-  const query = await db.select().from(schema.userInfoTable);
+  const query = await db.select().from(schema.userTable);
 
   return (
     <div>
@@ -13,7 +13,7 @@ export default async function Home() {
           "use server";
 
           const result = await db
-            .insert(schema.userInfoTable)
+            .insert(schema.userTable)
             .values({
               phone: "1234567890",
               password: "password",

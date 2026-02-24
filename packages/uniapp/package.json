@@ -28,7 +28,6 @@
     "@dcloudio/uni-app": "3.0.0-4070520250711001",
     "@dcloudio/uni-components": "3.0.0-4070520250711001",
     "@dcloudio/uni-mp-weixin": "3.0.0-4070520250711001",
-    "@tanstack/vue-form": "^1.28.0",
     "@tanstack/vue-query": "^5.92.9",
     "@uni-helper/uni-network": "^0.23.1",
     "@vueuse/core": "^13.5.0",
