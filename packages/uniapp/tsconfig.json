@@ -8,7 +8,6 @@
     },
     "types": [
       "@dcloudio/types",
-      "@mini-types/alipay",
       "miniprogram-api-typings",
       "@uni-helper/uni-types",
       "wot-design-uni/global",
@@ -24,6 +23,7 @@
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.tsx",
-    "src/**/*.vue"
+    "src/**/*.vue",
+    "./pages.config.ts"
   ]
 }
