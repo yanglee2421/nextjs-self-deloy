@@ -31,7 +31,10 @@ export default defineConfig({
     UniPolyfill(),
     // https://github.com/antfu/unplugin-auto-import
     AutoImport({
-      imports: ['vue', '@vueuse/core', 'uni-app'],
+      imports: ['vue', '@vueuse/core', 'uni-app', {
+        from: 'wot-design-uni',
+        imports: ['useToast', 'useMessage', 'useNotify', 'CommonUtil'],
+      }],
       dts: 'src/auto-imports.d.ts',
       dirs: ['src/composables', 'src/stores', 'src/utils'],
       vueTemplate: true,
