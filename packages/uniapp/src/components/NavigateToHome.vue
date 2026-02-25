@@ -1,19 +1,23 @@
 <script lang='ts' setup>
+const router = useRouter()
 const { token } = storeToRefs(useAuthStore())
 
 watchPostEffect(() => {
   if (!token.value) {
     return
   }
-  uni.switchTab({
-    url: '/pages/index/index',
+
+  router.replaceAll({
+    name: 'home',
+    animationType: 'none',
+    navType: 'pushTab',
   })
 })
 </script>
 
 <template>
   <view class="h-screen flex flex-col items-center justify-center">
-    <WdText>加载中...</WdText>
+    <WdText text="加载中..." />
   </view>
 </template>
 

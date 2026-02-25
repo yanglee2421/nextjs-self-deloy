@@ -7,15 +7,16 @@ watchPostEffect(() => {
     return
   }
 
-  router.push({
+  router.replaceAll({
     name: 'login',
+    animationType: 'none',
   })
 })
 </script>
 
 <template>
   <view class="h-screen flex flex-col items-center justify-center">
-    <WdText>加载中...</WdText>
+    <WdText text="加载中..." />
   </view>
 </template>
 

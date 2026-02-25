@@ -1,4 +1,5 @@
 <script lang='ts' setup>
+import GuestGuard from '@/components/GuestGuard.vue'
 import NavigateToHome from '@/components/NavigateToHome.vue'
 
 definePage({
@@ -37,26 +38,12 @@ const formValues = reactive({
   password: '',
 })
 
-const toast = useToast()
+const router = useRouter()
 const { setToken, setUser } = useAuthStore()
 
 const request = useRequest(() => {
-  return alovaInstance.Post<LoginResponse>('http://localhost:3000/api/auth/login', formValues, {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${useAuthStore().token}`,
-    },
-  })
-}, {
-  immediate: false,
-
-})
-
-request.onError((error) => {
-  console.log(error)
-
-  toast.error(error.error.message)
-})
+  return alovaInstance.Post<LoginResponse>('http://localhost:3000/api/auth/login', formValues)
+}, { immediate: false })
 
 async function handleSubmit() {
   const formInstance = form.value
@@ -76,6 +63,10 @@ async function handleSubmit() {
     setUser(response.user)
   }
 }
+
+async function handleSignup() {
+  await router.replaceAll({ name: 'signup', animationType: 'none' })
+}
 </script>
 
 <template>
@@ -87,30 +78,40 @@ async function handleSubmit() {
     <view class="h-screen flex flex-col justify-center gap-10 p-4">
       <WdCard>
         <template #title>
-          <view class="title">
-            <view>2020-02-03服务到期</view>
-            <view class="title-tip">
-              <wd-icon name="warning" size="14px" custom-style="vertical-align: bottom" />
-              您可以去电脑上使用该服务
-            </view>
+          <view>
+            <text class="text-left text-5 text-gray-800 font-bold dark:text-gray-200">
+              登录紫云充电
+            </text>
+            <text class="block text-left text-3 text-gray-400 leading-relaxed dark:text-gray-400">
+              👏这是一段描述文本，介绍紫云充电的功能和特点，吸引用户登录体验。
+            </text>
           </view>
         </template>
         <WdForm ref="form" :model="formValues">
           <WdInput
-            v-model="formValues.phone" label="用户名" placeholder="请输入用户名" prop="phone" :rules="[
-              { required: true, message: '请输入用户名' },
+            v-model="formValues.phone" placeholder="请输入手机号" size="large" inputmode="tel" type="tel" prop="phone" :rules="[
+              { required: true, message: '请输入手机号' },
             ]"
+            prefix-icon="phone"
+            suffix-icon="enter"
           />
           <WdInput
-            v-model="formValues.password" label="密码" placeholder="请输入密码" show-password prop="password" :rules="[
+            v-model="formValues.password" placeholder="请输入密码" show-password size="large" prop="password" type="safe-password" :rules="[
               { required: true, message: '请输入密码' },
             ]"
+            prefix-icon="lock-on"
           />
         </WdForm>
         <template #footer>
           <view>
             <WdButton type="primary" block :loading="request.loading.value" @click="handleSubmit">
               登录
+            </WdButton>
+            <WdDivider custom-class="text-3 text-gray-400 leading-relaxed dark:text-gray-400">
+              没有账号？
+            </WdDivider>
+            <WdButton type="text" block @click="handleSignup">
+              注册
             </WdButton>
           </view>
         </template>
