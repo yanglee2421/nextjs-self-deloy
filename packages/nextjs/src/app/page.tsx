@@ -2,38 +2,22 @@ import React from "react";
 import { db } from "../db";
 import * as schema from "../db/schema";
 import { revalidatePath } from "next/cache";
+import { DashboardLayout } from "@/components/DashboardLayout";
+import { cookies } from "next/headers";
+import { decodeJwt } from "@/lib/jwt";
 
 export default async function Home() {
-  const query = await db.select().from(schema.userTable);
+  const cookie = await cookies();
+  const token = cookie.get("token")?.value;
+  let user = null;
+
+  if (token) {
+    user = decodeJwt(token);
+  }
 
   return (
-    <div>
-      <form
-        action={async () => {
-          "use server";
-
-          const result = await db
-            .insert(schema.userTable)
-            .values({
-              phone: "1234567890",
-              password: "password",
-              nickname: "John Doe",
-              real_name: "Johnathan Doe",
-            })
-            .returning();
-
-          revalidatePath("/");
-
-          console.log(result);
-        }}
-      >
-        <button type="submit">submit</button>
-      </form>
-      <ul>
-        {query.map((user) => (
-          <li key={user.id}></li>
-        ))}
-      </ul>
-    </div>
+    <DashboardLayout>
+      <div>{JSON.stringify(user)}</div>
+    </DashboardLayout>
   );
 }
