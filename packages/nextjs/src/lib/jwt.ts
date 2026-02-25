@@ -9,7 +9,9 @@ export const signJwt = (payload: object) => {
 };
 
 export const verifyJwt = async (token: string) => {
-  await Promise.try(() => jwt.verify(token, JWT_SECRET));
+  const result = await Promise.try(() => jwt.verify(token, JWT_SECRET));
+
+  return result;
 };
 
 export const decodeJwt = (token: string) => {

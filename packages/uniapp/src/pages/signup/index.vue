@@ -73,16 +73,16 @@ async function handleLogin() {
     <template #fallback>
       <NavigateToHome />
     </template>
-
-    <view class="h-screen flex flex-col justify-center gap-10 p-4">
+    <wd-navbar title="注册" safe-area-inset-top fixed />
+    <view class="box-border h-screen flex flex-col justify-center gap-10 p-4">
       <WdCard>
         <template #title>
-          <view>
+          <view class="flex flex-col gap-2.5 -mb-4">
             <text class="text-left text-5 text-gray-800 font-bold dark:text-gray-200">
               注册账号
             </text>
             <text class="block text-left text-3 text-gray-400 leading-relaxed dark:text-gray-400">
-              👏这是一段描述文本，介绍武铁紫云充电的功能和特点，吸引用户登录体验。
+              👏这是一段描述文本，介绍武铁紫云充电的功能和特点，吸引用户注册体验。
             </text>
           </view>
         </template>

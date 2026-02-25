@@ -1,23 +1,19 @@
-import React from "react";
-import { db } from "../db";
-import * as schema from "../db/schema";
-import { revalidatePath } from "next/cache";
 import { DashboardLayout } from "@/components/DashboardLayout";
-import { cookies } from "next/headers";
-import { decodeJwt } from "@/lib/jwt";
+import { AuthGuard } from "@/components/AuthGuard";
+import { redirect } from "next/navigation";
+import { LoginOut } from "./LoginOut";
+
+const NavigateToLogin = () => {
+  return redirect("/login");
+};
 
 export default async function Home() {
-  const cookie = await cookies();
-  const token = cookie.get("token")?.value;
-  let user = null;
-
-  if (token) {
-    user = decodeJwt(token);
-  }
-
   return (
-    <DashboardLayout>
-      <div>{JSON.stringify(user)}</div>
-    </DashboardLayout>
+    <AuthGuard fallback={<NavigateToLogin />}>
+      <DashboardLayout>
+        <div>{JSON.stringify({ user: "" })}</div>
+        <LoginOut />
+      </DashboardLayout>
+    </AuthGuard>
   );
 }
