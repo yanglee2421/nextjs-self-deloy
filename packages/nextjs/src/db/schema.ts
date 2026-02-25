@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm";
 import * as p from "drizzle-orm/pg-core";
 
-export type UserInfo = typeof userTable.$inferSelect;
+export type User = typeof userTable.$inferSelect;
 export type ChargingCabinet = typeof chargingCabinetTable.$inferSelect;
 export type ChargingSocket = typeof chargingSocketTable.$inferSelect;
 
