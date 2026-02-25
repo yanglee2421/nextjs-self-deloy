@@ -28,7 +28,8 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "./src/**/*.mts",
-    "./drizzle.config.ts"
+    "./drizzle.config.ts",
+    "./scripts/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

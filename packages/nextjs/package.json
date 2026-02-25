@@ -30,9 +30,9 @@
     "require": "./dist/index.cjs"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.ts",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/start.ts",
     "lint": "eslint",
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
