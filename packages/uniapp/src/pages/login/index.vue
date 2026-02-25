@@ -6,6 +6,7 @@ definePage({
   layout: 'default',
   style: {
     navigationBarTitleText: '登录',
+    navigationStyle: 'custom',
   },
 })
 
