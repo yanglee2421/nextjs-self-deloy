@@ -1,8 +1,7 @@
-import { GuestLayout } from "@/components/GuestLayout";
-import React from "react";
+import { GuestLayout } from "@/components/layout/guest";
 import { SignupForm } from "./SignupForm";
 
-const SignupPage = () => {
+export default function SignupPage() {
   return (
     <GuestLayout>
       <div className="flex h-full flex-col items-center justify-center">
@@ -10,6 +9,4 @@ const SignupPage = () => {
       </div>
     </GuestLayout>
   );
-};
-
-export default SignupPage;
+}

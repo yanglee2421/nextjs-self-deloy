@@ -6,7 +6,7 @@ import {
   SidebarHeader,
 } from "@/components/ui/sidebar";
 
-export function AppSidebar() {
+export const AppSidebar = () => {
   return (
     <Sidebar>
       <SidebarHeader />
@@ -17,4 +17,4 @@ export function AppSidebar() {
       <SidebarFooter />
     </Sidebar>
   );
-}
+};

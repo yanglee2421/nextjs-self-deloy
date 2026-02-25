@@ -1,7 +1,7 @@
-import { GuestLayout } from "@/components/GuestLayout";
+import { GuestLayout } from "@/components/layout/guest";
 import { LoginForm } from "./LoginForm";
 
-const LoginPage = async () => {
+export default function LoginPage() {
   return (
     <GuestLayout>
       <div className="flex h-full flex-col items-center justify-center">
@@ -9,6 +9,4 @@ const LoginPage = async () => {
       </div>
     </GuestLayout>
   );
-};
-
-export default LoginPage;
+}

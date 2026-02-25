@@ -3,10 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useForm } from "@tanstack/react-form";
-import React from "react";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { useLocalStore } from "@/hooks/useLocalStore";
 import {
   Field,
   FieldDescription,
@@ -18,6 +16,8 @@ import {
 } from "@/components/ui/field";
 import { zhCN } from "zod/locales";
 import { toast } from "sonner";
+import { Divider } from "@/components/divider";
+import { loginAction } from "@/shared/server/action";
 
 z.config(zhCN());
 
@@ -28,33 +28,10 @@ const formSchema = z.object({
   password: z.string().min(6),
 });
 
-const Divider = (props: React.PropsWithChildren) => {
-  return (
-    <div className="relative flex items-center justify-center gap-3">
-      <div className="flex-1 border-t"></div>
-      {props.children}
-      <div className="flex-1 border-t"></div>
-    </div>
-  );
-};
-
 export const LoginForm = () => {
   const login = useMutation({
     mutationFn: async (values: FormValues) => {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(values),
-      });
-
-      if (!res.ok) {
-        const { error } = await res.json();
-        throw new Error(error);
-      }
-
-      const data = await res.json();
+      const data = await loginAction(values.phone, values.password);
 
       return data;
     },
@@ -69,13 +46,10 @@ export const LoginForm = () => {
       onChange: formSchema,
     },
     onSubmit: async ({ value }) => {
-      const { token } = await login.mutateAsync(value, {
+      await login.mutateAsync(value, {
         onError(error) {
           toast.error(error.message);
         },
-      });
-      useLocalStore.setState((draft) => {
-        draft.token = token;
       });
     },
   });

@@ -8,8 +8,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import React from "react";
+import { ThemeProvider as NextThemesProvider } from "next-themes";
 
-export function ModeToggle() {
+export const ThemeProvider = ({
+  children,
+  ...props
+}: React.ComponentProps<typeof NextThemesProvider>) => {
+  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+};
+
+export const ModeToggle = () => {
   const { setTheme } = useTheme();
 
   return (
@@ -34,4 +43,4 @@ export function ModeToggle() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
+};
