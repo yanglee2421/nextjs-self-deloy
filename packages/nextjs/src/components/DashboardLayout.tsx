@@ -1,6 +1,7 @@
 import React from "react";
 import { AppSidebar } from "./AppSidebar";
 import { SidebarProvider, SidebarTrigger } from "./ui/sidebar";
+import { ModeToggle } from "./ModeToggle";
 
 export const DashboardLayout = (props: React.PropsWithChildren) => {
   return (
@@ -8,6 +9,7 @@ export const DashboardLayout = (props: React.PropsWithChildren) => {
       <AppSidebar />
       <main>
         <SidebarTrigger />
+        <ModeToggle />
         {props.children}
       </main>
     </SidebarProvider>

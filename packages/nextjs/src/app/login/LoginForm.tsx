@@ -7,12 +7,25 @@ import React from "react";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { useLocalStore } from "@/hooks/useLocalStore";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { zhCN } from "zod/locales";
+import { toast } from "sonner";
+
+z.config(zhCN());
 
 type FormValues = z.infer<typeof formSchema>;
 
 const formSchema = z.object({
-  phone: z.string().min(1, "Phone is required"),
-  password: z.string().min(1, "Password is required"),
+  phone: z.string().length(11),
+  password: z.string().min(6),
 });
 
 const Divider = (props: React.PropsWithChildren) => {
@@ -37,7 +50,8 @@ export const LoginForm = () => {
       });
 
       if (!res.ok) {
-        throw new Error("Login failed");
+        const { error } = await res.json();
+        throw new Error(error);
       }
 
       const data = await res.json();
@@ -55,7 +69,11 @@ export const LoginForm = () => {
       onChange: formSchema,
     },
     onSubmit: async ({ value }) => {
-      const { token } = await login.mutateAsync(value);
+      const { token } = await login.mutateAsync(value, {
+        onError(error) {
+          toast.error(error.message);
+        },
+      });
       useLocalStore.setState((draft) => {
         draft.token = token;
       });
@@ -75,45 +93,71 @@ export const LoginForm = () => {
       }}
       className="flex w-full flex-col gap-3"
     >
-      <h1 className="text-foreground text-2xl">登录</h1>
-      <p className="text-muted-foreground text-sm">
-        输入您的手机号和密码以登录。
-      </p>
-      <form.Field name="phone">
-        {(field) => (
-          <Input
-            value={field.state.value}
-            onChange={(e) => field.handleChange(e.target.value)}
-            onBlur={field.handleBlur}
-            type="text"
-            name="phone"
-            placeholder="Phone"
-          />
-        )}
-      </form.Field>
-      <form.Field name="password">
-        {(field) => (
-          <Input
-            value={field.state.value}
-            onChange={(e) => field.handleChange(e.target.value)}
-            onBlur={field.handleBlur}
-            type="password"
-            name="password"
-            placeholder="Password"
-          />
-        )}
-      </form.Field>
-      <form.Subscribe selector={(store) => store.canSubmit}>
-        {(canSubmit) => (
-          <Button type="submit" disabled={!canSubmit}>
-            登录
-          </Button>
-        )}
-      </form.Subscribe>
-      <Divider>或</Divider>
-      <Button type="button" variant={"secondary"} asChild>
-        <Link href="/signup">注册</Link>
-      </Button>
+      <FieldSet>
+        <FieldLegend>登录</FieldLegend>
+        <FieldDescription>输入您的手机号和密码以登录。</FieldDescription>
+        <FieldGroup>
+          <form.Field name="phone">
+            {(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid;
+
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor="name">手机号</FieldLabel>
+                  <Input
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    type="text"
+                    name="phone"
+                    placeholder="请输入手机号"
+                    aria-invalid={isInvalid}
+                  />
+                  <FieldDescription>请输入您的手机号。</FieldDescription>
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.Field>
+          <form.Field name="password">
+            {(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid;
+
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor="password">密码</FieldLabel>
+                  <Input
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    type="password"
+                    name="password"
+                    placeholder="请输入密码"
+                    aria-invalid={isInvalid}
+                  />
+                  <FieldDescription>请输入您的密码。</FieldDescription>
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.Field>
+          <Field>
+            <form.Subscribe selector={(store) => store.canSubmit}>
+              {(canSubmit) => (
+                <Button type="submit" disabled={!canSubmit}>
+                  登录
+                </Button>
+              )}
+            </form.Subscribe>
+            <Divider>或</Divider>
+            <Button type="button" variant={"secondary"} asChild>
+              <Link href="/signup">注册</Link>
+            </Button>
+          </Field>
+        </FieldGroup>
+      </FieldSet>
     </form>
   );
 };
