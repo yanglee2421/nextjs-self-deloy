@@ -1,0 +1,158 @@
+import { db } from "@/db";
+import * as schema from "@/db/schema";
+import * as sql from "drizzle-orm";
+import { hashPassword } from "./hash";
+
+type GetUsersParams = {
+  pageIndex: number;
+  pageSize: number;
+  phone?: string;
+};
+
+type CreateUserParams = {
+  phone: string;
+  password?: string;
+  real_name?: string;
+  nickname?: string;
+  status?: boolean;
+};
+
+type UpdateUserParams = {
+  phone?: string;
+  real_name?: string;
+  nickname?: string;
+  status?: boolean;
+};
+
+export const getUsers = async (params: GetUsersParams) => {
+  const { pageIndex, pageSize, phone } = params;
+
+  const rows = await db
+    .select({
+      id: schema.userTable.id,
+      phone: schema.userTable.phone,
+      balance: schema.userTable.balance,
+      create_time: schema.userTable.create_time,
+      real_name: schema.userTable.real_name,
+      status: schema.userTable.status,
+      update_time: schema.userTable.update_time,
+      nickname: schema.userTable.nickname,
+    })
+    .from(schema.userTable)
+    .where(
+      sql.and(
+        phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
+      ),
+    )
+    .offset(pageIndex * pageSize)
+    .limit(pageSize);
+
+  const records = await db
+    .select({ count: sql.count() })
+    .from(schema.userTable)
+    .where(
+      sql.and(
+        phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
+      ),
+    )
+    .limit(1);
+
+  const total = records.at(0)?.count || 0;
+
+  return { rows, total };
+};
+
+export const getUserById = async (id: number) => {
+  const [user] = await db
+    .select({
+      id: schema.userTable.id,
+      phone: schema.userTable.phone,
+      balance: schema.userTable.balance,
+      create_time: schema.userTable.create_time,
+      real_name: schema.userTable.real_name,
+      status: schema.userTable.status,
+      update_time: schema.userTable.update_time,
+      nickname: schema.userTable.nickname,
+    })
+    .from(schema.userTable)
+    .where(sql.eq(schema.userTable.id, id))
+    .limit(1);
+
+  if (!user) {
+    throw new Error(`User #${id} not found`, { cause: 404 });
+  }
+
+  return user;
+};
+
+export const createUser = async (params: CreateUserParams) => {
+  let password;
+
+  if (params.password) {
+    password = await hashPassword(params.password);
+  }
+
+  const rows = await db
+    .insert(schema.userTable)
+    .values({
+      phone: params.phone,
+      password,
+      real_name: params.real_name,
+      nickname: params.nickname,
+      status: params.status,
+    })
+    .returning({
+      id: schema.userTable.id,
+      phone: schema.userTable.phone,
+      balance: schema.userTable.balance,
+      create_time: schema.userTable.create_time,
+      real_name: schema.userTable.real_name,
+      status: schema.userTable.status,
+      update_time: schema.userTable.update_time,
+      nickname: schema.userTable.nickname,
+    });
+
+  return rows;
+};
+
+export const deleteUser = async (id: number) => {
+  const rows = await db
+    .delete(schema.userTable)
+    .where(sql.eq(schema.userTable.id, id))
+    .returning({
+      id: schema.userTable.id,
+      phone: schema.userTable.phone,
+      balance: schema.userTable.balance,
+      create_time: schema.userTable.create_time,
+      real_name: schema.userTable.real_name,
+      status: schema.userTable.status,
+      update_time: schema.userTable.update_time,
+      nickname: schema.userTable.nickname,
+    });
+
+  return rows;
+};
+
+export const updateUser = async (id: number, params: UpdateUserParams) => {
+  const rows = await db
+    .update(schema.userTable)
+    .set({
+      phone: params.phone,
+      real_name: params.real_name,
+      nickname: params.nickname,
+      status: params.status,
+    })
+    .where(sql.eq(schema.userTable.id, id))
+    .returning({
+      id: schema.userTable.id,
+      phone: schema.userTable.phone,
+      balance: schema.userTable.balance,
+      create_time: schema.userTable.create_time,
+      real_name: schema.userTable.real_name,
+      status: schema.userTable.status,
+      update_time: schema.userTable.update_time,
+      nickname: schema.userTable.nickname,
+    });
+
+  return rows;
+};

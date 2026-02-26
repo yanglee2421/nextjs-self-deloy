@@ -1,12 +1,9 @@
-import { db } from "@/db";
-import { UserTable } from "./UserTable";
+import { UserPage } from "./UserPage";
 
-export default async function UsersPage() {
-  const users = await db.query.userTable.findMany();
-
+export default async function Page() {
   return (
-    <div className="w-full overflow-x-auto">
-      <UserTable data={users} total={users.length} />
+    <div className="space-y-6">
+      <UserPage />
     </div>
   );
 }
