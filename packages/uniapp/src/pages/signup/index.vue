@@ -1,5 +1,9 @@
 <script lang='ts' setup>
-import NavigateToHome from '@/components/NavigateToHome.vue'
+import GuestGuard from '@/shared/components/auth/GuestGuard.vue'
+import LoadingScreen from '@/shared/components/auth/LoadingScreen.vue'
+import NavigateToHome from '@/shared/components/auth/NavigateToHome.vue'
+import { useAuthStore } from '@/shared/hooks/useAuthStore'
+import { httpClient } from '@/shared/httpClient'
 
 definePage({
   name: 'signup',
@@ -41,7 +45,7 @@ const router = useRouter()
 const { setToken, setUser } = useAuthStore()
 
 const request = useRequest(() => {
-  return alovaInstance.Post<LoginResponse>('http://localhost:3000/api/auth/signup', formValues)
+  return httpClient.Post<LoginResponse>('/auth/signup', formValues)
 }, { immediate: false })
 
 async function handleSubmit() {
@@ -70,6 +74,9 @@ async function handleLogin() {
 
 <template>
   <GuestGuard>
+    <template #pending>
+      <LoadingScreen />
+    </template>
     <template #fallback>
       <NavigateToHome />
     </template>

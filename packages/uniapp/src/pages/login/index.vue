@@ -1,6 +1,9 @@
 <script lang='ts' setup>
-import GuestGuard from '@/components/GuestGuard.vue'
-import NavigateToHome from '@/components/NavigateToHome.vue'
+import GuestGuard from '@/shared/components/auth/GuestGuard.vue'
+import LoadingScreen from '@/shared/components/auth/LoadingScreen.vue'
+import NavigateToHome from '@/shared/components/auth/NavigateToHome.vue'
+import { useAuthStore } from '@/shared/hooks/useAuthStore'
+import { httpClient } from '@/shared/httpClient'
 import bgImg from '@/static/6_22.jpg'
 
 definePage({
@@ -35,21 +38,33 @@ interface LoginResponse {
 const form = ref<FormInstance | null>(null)
 
 const formValues = reactive({
-  phone: '',
-  password: '',
+  phone: '18872082421',
+  password: 'test123456',
 })
 
 const router = useRouter()
 const { setToken, setUser } = useAuthStore()
+const toast = useToast()
 
 const request = useRequest(() => {
-  return alovaInstance.Post<LoginResponse>('http://localhost:3000/api/auth/login', formValues)
+  return httpClient.Post('/auth/login', formValues, {
+    transform(data) {
+      return Reflect.get(new Object(data), 'data') as LoginResponse
+    },
+
+  })
 }, { immediate: false })
+
+request.onError((error) => {
+  toast.error(error.error.message || '登录失败')
+})
 
 async function handleSubmit() {
   const formInstance = form.value
-  if (!formInstance)
+
+  if (!formInstance) {
     return
+  }
 
   const { valid } = await formInstance.validate()
 
@@ -72,6 +87,9 @@ async function handleSignup() {
 
 <template>
   <GuestGuard>
+    <template #pending>
+      <LoadingScreen />
+    </template>
     <template #fallback>
       <NavigateToHome />
     </template>

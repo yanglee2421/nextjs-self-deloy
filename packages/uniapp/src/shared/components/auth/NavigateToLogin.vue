@@ -1,4 +1,8 @@
 <script lang='ts' setup>
+import { storeToRefs } from 'pinia'
+import { useAuthStore } from '@/shared/hooks/useAuthStore'
+import LoadingScreen from './LoadingScreen.vue'
+
 const router = useRouter()
 const { token } = storeToRefs(useAuthStore())
 
@@ -15,9 +19,7 @@ watchPostEffect(() => {
 </script>
 
 <template>
-  <view class="h-screen flex flex-col items-center justify-center">
-    <WdText text="加载中..." />
-  </view>
+  <LoadingScreen />
 </template>
 
 <style scoped></style>

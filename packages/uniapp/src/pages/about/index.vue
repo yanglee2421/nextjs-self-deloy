@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import AuthGuard from '@/components/AuthGuard.vue'
+import AuthGuard from '@/shared/components/auth/AuthGuard.vue'
+import NavigateToLogin from '@/shared/components/auth/NavigateToLogin.vue'
+import { useAuthStore } from '@/shared/hooks/useAuthStore'
 
 definePage({
   name: 'about',

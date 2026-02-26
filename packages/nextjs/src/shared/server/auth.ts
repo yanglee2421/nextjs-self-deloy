@@ -16,10 +16,14 @@ export const login = async (phone: string, password: string) => {
   }
 
   if (!user.password) {
-    throw new Error("用户没有设置密码,不能使用密码登录", { cause: 401 });
+    throw new Error("用户没有设置密码,不能使用密码登录", { cause: 422 });
   }
 
-  await comparePassword(password, user.password);
+  const isCompared = await comparePassword(password, user.password);
+
+  if (!isCompared) {
+    throw new Error("手机号或密码错误", { cause: 422 });
+  }
 
   const token = signJwt({ user });
   const result = { user, token };
@@ -34,7 +38,7 @@ export const register = async (phone: string, password: string) => {
     .where(sql.eq(schema.userTable.phone, phone))
     .limit(1);
 
-  if (existingUser) throw new Error("手机号已被注册");
+  if (existingUser) throw new Error("手机号已被注册", { cause: 422 });
 
   const hashedPassword = await hashPassword(password);
 
