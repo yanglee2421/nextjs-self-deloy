@@ -9,7 +9,6 @@ import {
   Table,
   TableHead,
   TableHeader,
-  TableFooter,
   TableBody,
   TableRow,
   TableCell,
@@ -42,11 +41,14 @@ type Row = Omit<User, "password">;
 const columnHelper = createColumnHelper<Row>();
 const columns = [
   columnHelper.accessor("id", {
+    header: "ID",
     cell: ({ getValue }) => {
       return <Link href={`/users/${getValue()}`}>#{getValue()}</Link>;
     },
   }),
-  columnHelper.accessor("phone", {}),
+  columnHelper.accessor("phone", {
+    header: "手机号",
+  }),
   columnHelper.accessor("balance", {}),
   columnHelper.accessor("create_time", {
     cell: ({ getValue }) => {
@@ -177,7 +179,7 @@ export const UserTable = (props: UserTableProps) => {
   return (
     <>
       <Table>
-        <TableHeader>
+        <TableHeader className="bg-muted">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
@@ -193,23 +195,8 @@ export const UserTable = (props: UserTableProps) => {
           ))}
         </TableHeader>
         <TableBody>{renderRows()}</TableBody>
-        <TableFooter>
-          {table.getFooterGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder ||
-                    flexRender(
-                      header.column.columnDef.header,
-                      header.getContext(),
-                    )}
-                </TableHead>
-              ))}
-            </TableRow>
-          ))}
-        </TableFooter>
       </Table>
-      <div className="flex items-center justify-between px-4">
+      <div className="flex items-center justify-between border-t px-4 py-3">
         <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
           {table.getFilteredSelectedRowModel().rows.length} of{" "}
           {table.getFilteredRowModel().rows.length} row(s) selected.

@@ -68,7 +68,7 @@ export const UserPage = () => {
             </Link>
           </Button>
         </CardContent>
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto border-t">
           <UserTable
             data={users}
             total={total}
