@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
-import { hashPassword } from "./hash";
+import { hash } from "./hash";
 
 type GetUsersParams = {
   pageIndex: number;
@@ -89,7 +89,7 @@ export const createUser = async (params: CreateUserParams) => {
   let password;
 
   if (params.password) {
-    password = await hashPassword(params.password);
+    password = await hash.hashPassword(params.password);
   }
 
   const rows = await db

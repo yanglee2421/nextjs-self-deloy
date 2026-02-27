@@ -1,54 +1,63 @@
-import { relations } from "drizzle-orm";
-import * as p from "drizzle-orm/pg-core";
+import {
+  uuid,
+  pgEnum,
+  pgTable,
+  varchar,
+  integer,
+  decimal,
+  timestamp,
+  boolean,
+  index,
+} from "drizzle-orm/pg-core";
 
 export type User = typeof userTable.$inferSelect;
 export type ChargingCabinet = typeof chargingCabinetTable.$inferSelect;
 export type ChargingSocket = typeof chargingSocketTable.$inferSelect;
 
-const { pgTable, integer, varchar, decimal, timestamp, boolean } = p;
-export const socketTypeEnum = p.pgEnum("socket_type", [
+export const socketTypeEnum = pgEnum("socket_type", [
   "fast",
   "slow",
   "compatible",
 ]);
-export const socketStatusEnum = p.pgEnum("socket_status", [
+export const socketStatusEnum = pgEnum("socket_status", [
   "available",
   "in_use",
   "fault",
   "maintenance",
 ]);
-export const chargingStatusEnum = p.pgEnum("charging_status", [
+export const chargingStatusEnum = pgEnum("charging_status", [
   "available",
   "maintenance",
   "fault",
 ]);
-export const paymentStatusEnum = p.pgEnum("payment_status", [
+export const paymentStatusEnum = pgEnum("payment_status", [
   "pending",
   "paid",
   "failed",
   "refunded",
 ]);
-export const orderStatusEnum = p.pgEnum("order_status", [
+export const orderStatusEnum = pgEnum("order_status", [
   "pending",
   "in_progress",
   "completed",
   "cancelled",
 ]);
-export const paymentTypeEnum = p.pgEnum("payment_type", [
+export const paymentTypeEnum = pgEnum("payment_type", [
   "charge_balance",
   "wechat_pay",
   "ali_pay",
 ]);
-export const deviceMaintenanceTypeEnum = p.pgEnum("device_maintenance_type", [
+export const deviceMaintenanceTypeEnum = pgEnum("device_maintenance_type", [
   "fault_report",
   "routine_maintenance",
   "fault_repair",
 ]);
-export const deviceMaintenanceStatusEnum = p.pgEnum(
-  "device_maintenance_status",
-  ["pending", "in_progress", "completed"],
-);
-export const userFeedbackEnum = p.pgEnum("user_feedback_status", [
+export const deviceMaintenanceStatusEnum = pgEnum("device_maintenance_status", [
+  "pending",
+  "in_progress",
+  "completed",
+]);
+export const userFeedbackEnum = pgEnum("user_feedback_status", [
   "pending",
   "replied",
   "resolved",
@@ -100,12 +109,12 @@ export const chargingSocketTable = pgTable("charging_sockets", {
     .notNull()
     .references(() => chargingCabinetTable.id),
   socket_type: socketTypeEnum().notNull().default("slow"),
-  rated_voltage: p.decimal({ precision: 5, scale: 1 }).notNull(),
-  rated_current: p.decimal({ precision: 5, scale: 1 }).notNull(),
-  rated_power: p.decimal({ precision: 5, scale: 1 }).notNull(),
+  rated_voltage: decimal({ precision: 5, scale: 1 }).notNull(),
+  rated_current: decimal({ precision: 5, scale: 1 }).notNull(),
+  rated_power: decimal({ precision: 5, scale: 1 }).notNull(),
   status: socketStatusEnum().notNull().default("available"),
   last_used_time: timestamp({ withTimezone: true, mode: "string" }),
-  fault_note: p.varchar({ length: 255 }),
+  fault_note: varchar({ length: 255 }),
   create_time: timestamp({ withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
@@ -171,13 +180,12 @@ export const paymentRecordTable = pgTable("payment_records", {
 
 export const deviceMaintenanceTable = pgTable("device_maintenance", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  socket_id: p
-    .integer()
+  socket_id: integer()
     .notNull()
     .references(() => chargingSocketTable.id),
   cabinet_id: integer(),
   type: deviceMaintenanceTypeEnum().notNull().default("fault_report"),
-  content: p.varchar({ length: 500 }),
+  content: varchar({ length: 500 }),
   handler_id: integer().references(() => userTable.id),
   status: deviceMaintenanceStatusEnum().notNull().default("pending"),
   handle_time: timestamp({ withTimezone: true, mode: "string" }),
@@ -192,32 +200,30 @@ export const userFeedbackTable = pgTable("user_feedback", {
   cabinet_id: integer(),
   socket_id: integer(),
   order_id: integer(),
-  content: p.varchar({ length: 1000 }),
+  content: varchar({ length: 1000 }),
   status: userFeedbackEnum().notNull().default("pending"),
-  reply_content: p.varchar({ length: 1000 }),
+  reply_content: varchar({ length: 1000 }),
   create_time: timestamp({ withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
 });
 
-export const userRelations = relations(userTable, (r) => {
-  return {
-    orders: r.many(chargingOrderTable),
-    feedbacks: r.many(userFeedbackTable),
-  };
-});
-
-export const chargingCabinetRelations = relations(chargingCabinetTable, (r) => {
-  return {
-    sockets: r.many(chargingSocketTable),
-  };
-});
-
-export const chargingSocketRelations = relations(chargingSocketTable, (r) => {
-  return {
-    cabinet: r.one(chargingCabinetTable, {
-      fields: [chargingSocketTable.cabinet_id],
-      references: [chargingCabinetTable.id],
-    }),
-  };
-});
+export const sessionTable = pgTable(
+  "sessions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    user_id: integer().notNull(),
+    expires_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+    create_time: timestamp({ withTimezone: true, mode: "string" })
+      .notNull()
+      .defaultNow(),
+    update_time: timestamp({ withTimezone: true, mode: "string" })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date().toISOString()),
+  },
+  (table) => [
+    index("idx_sessions_user_id").on(table.user_id),
+    index("idx_sessions_expires_at").on(table.expires_at),
+  ],
+);

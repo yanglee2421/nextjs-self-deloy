@@ -1,80 +1,90 @@
-import jsonwebtoken from "jsonwebtoken";
-import { cookies } from "next/headers";
-import { calculateErrorMessage } from "@/shared/error";
+import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
-
-export const signJwt = (payload: object) => {
-  return jsonwebtoken.sign(payload, JWT_SECRET, {
-    expiresIn: "7d",
-  });
+type JwtConstructorOptions = {
+  accessTokenSecret?: string;
+  refreshTokenSecret?: string;
+  accessExpiresIn?: jwt.SignOptions["expiresIn"];
+  refreshExpiresIn?: jwt.SignOptions["expiresIn"];
+  algorithm?: jwt.Algorithm;
 };
 
-export const verifyJwt = async (jwt: string) => {
-  try {
-    const result = await Promise.try(() =>
-      jsonwebtoken.verify(jwt, JWT_SECRET),
-    );
+class Jwt {
+  #ACCESS_TOKEN_SECRET: string;
+  #REFRESH_TOKEN_SECRET: string;
+  #accessExpiresIn: jwt.SignOptions["expiresIn"];
+  #refreshExpiresIn: jwt.SignOptions["expiresIn"];
+  #algorithm: jwt.Algorithm;
 
-    return result;
-  } catch (error) {
-    console.error(error);
+  constructor({
+    accessTokenSecret = "default_access_token_secret",
+    refreshTokenSecret = "default_refresh_token_secret",
+    accessExpiresIn = "15m",
+    refreshExpiresIn = "7d",
+    algorithm = "HS256",
+  }: JwtConstructorOptions = {}) {
+    this.#ACCESS_TOKEN_SECRET = accessTokenSecret;
+    this.#REFRESH_TOKEN_SECRET = refreshTokenSecret;
+    this.#accessExpiresIn = accessExpiresIn;
+    this.#refreshExpiresIn = refreshExpiresIn;
+    this.#algorithm = algorithm;
+  }
 
-    throw new Error(calculateErrorMessage(error, "Failed to verify JWT"), {
-      cause: 401,
+  signAccessJwt(payload: object) {
+    return jwt.sign(payload, this.#ACCESS_TOKEN_SECRET, {
+      expiresIn: this.#accessExpiresIn,
+      algorithm: this.#algorithm,
     });
   }
-};
-
-export const decodeJwt = (jwt: string) => {
-  return jsonwebtoken.decode(jwt);
-};
-
-export const getJwtFromAuthorizationHeader = (authorizationHeader: string) => {
-  if (!authorizationHeader) {
-    throw new Error("Authorization header is missing", { cause: 401 });
+  signRefreshJwt(payload: object) {
+    return jwt.sign(payload, this.#REFRESH_TOKEN_SECRET, {
+      expiresIn: this.#refreshExpiresIn,
+      algorithm: this.#algorithm,
+    });
   }
-
-  const [scheme, jwt] = authorizationHeader.split(" ");
-
-  if (scheme !== "Bearer") {
-    throw new Error("Invalid authorization header format", { cause: 401 });
+  verifyAccessJwt(token: string) {
+    return jwt.verify(
+      token,
+      this.#ACCESS_TOKEN_SECRET,
+      this.getAccessVerifyOptions(),
+    );
   }
-
-  if (!jwt) {
-    throw new Error("jwt is missing in authorization header", { cause: 401 });
+  verifyRefreshJwt(token: string) {
+    return jwt.verify(
+      token,
+      this.#REFRESH_TOKEN_SECRET,
+      this.getRefreshVerifyOptions(),
+    );
   }
-
-  return jwt;
-};
-
-export const getJwtFromCookie = async () => {
-  const cookieStore = await cookies();
-  const jwt = cookieStore.get("token")?.value;
-
-  if (!jwt) {
-    throw new Error("jwt cookie is missing", { cause: 401 });
+  getAccessSignOptions(): jwt.SignOptions {
+    return {
+      expiresIn: this.#accessExpiresIn,
+      algorithm: this.#algorithm,
+    };
   }
-
-  return jwt;
-};
-
-export const getJwtFromRequest = async (request: Request) => {
-  const authorizationHeader = request.headers.get("authorization");
-  let jwt: string | null = null;
-
-  if (authorizationHeader) {
-    jwt = getJwtFromAuthorizationHeader(authorizationHeader);
-  } else {
-    jwt = await getJwtFromCookie();
+  getRefreshSignOptions(): jwt.SignOptions {
+    return {
+      expiresIn: this.#refreshExpiresIn,
+      algorithm: this.#algorithm,
+    };
   }
+  getAccessVerifyOptions(): jwt.VerifyOptions {
+    return {
+      algorithms: [this.#algorithm],
+    };
+  }
+  getRefreshVerifyOptions(): jwt.VerifyOptions {
+    return {
+      algorithms: [this.#algorithm],
+    };
+  }
+  decodeJwt(token: string) {
+    return jwt.decode(token);
+  }
+}
 
-  return jwt;
-};
-
-export const verifyJwtFromRequest = async (request: Request) => {
-  const jwt = await getJwtFromRequest(request);
-  const result = await verifyJwt(jwt);
-
-  return result;
-};
+export const jwtInstance = new Jwt({
+  accessTokenSecret:
+    process.env.ACCESS_TOKEN_SECRET || "default_access_token_secret",
+  refreshTokenSecret:
+    process.env.REFRESH_TOKEN_SECRET || "default_refresh_token_secret",
+});

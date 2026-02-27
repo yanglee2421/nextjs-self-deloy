@@ -1,19 +1,17 @@
-import { getJwtFromCookie, verifyJwt } from "@/shared/server/jwt";
-import { redirect } from "next/navigation";
 import React from "react";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { verifySession } from "@/shared/server/sesson";
 
 export default async function GuestLayout(props: React.PropsWithChildren) {
-  let jwt: null | string = null;
+  const cookieStore = await cookies();
+  const sessionId = cookieStore.get("sessionId")?.value;
 
   try {
-    jwt = await getJwtFromCookie();
-    await verifyJwt(jwt);
-  } catch (error) {
-    console.error(error);
-
+    await verifySession(sessionId);
+  } catch {
     return props.children;
   }
 
-  // Redirect function can not be catched
   redirect("/");
 }
