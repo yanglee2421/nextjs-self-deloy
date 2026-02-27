@@ -5,7 +5,17 @@ export const calculateErrorMessage = (
   fallbackMessage = "An unknown error occurred",
 ): string => {
   if (error instanceof z.ZodError) {
-    return error.issues.map((err) => err.message).join(", ");
+    return JSON.stringify(
+      Object.fromEntries(
+        Array.from(
+          Map.groupBy(error.issues, (issue) => issue.path.join(".")),
+          ([key, issues]) => [
+            key,
+            issues.map((issue) => issue.message).join(", "),
+          ],
+        ),
+      ),
+    );
   }
 
   if (error instanceof Error) {

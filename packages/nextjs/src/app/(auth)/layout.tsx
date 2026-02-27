@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { DashboardLayout } from "@/components/layout/dashboard";
-import { verifySessionFromCookie } from "@/shared/server/sesson";
+import { sessionHelper } from "@/shared/server/session";
 
 export default async function AuthLayout(props: React.PropsWithChildren) {
   try {
-    await verifySessionFromCookie();
+    await sessionHelper.verifySession();
   } catch {
     redirect("/login");
   }

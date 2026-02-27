@@ -1,8 +1,5 @@
-import { createRouteHandler } from "@/shared/server/route";
-import { db } from "@/db";
-import * as schema from "@/db/schema";
-import * as sql from "drizzle-orm";
-import { verifyJwtFromRequest } from "@/shared/server/jwt";
+import { routeHelper } from "@/shared/server/route";
+import { userHelper } from "@/shared/server/user";
 import { z } from "zod";
 
 const getUsersSchema = z.object({
@@ -12,38 +9,18 @@ const getUsersSchema = z.object({
   nickname: z.string().min(1).max(50).optional(),
 });
 
-export const GET = createRouteHandler(async (request: Request) => {
-  await verifyJwtFromRequest(request);
+export const GET = routeHelper.createRouteHandler(async (request: Request) => {
+  routeHelper.verifyAccessTokenFromRequest(request);
 
   const body = await request.json();
   const params = getUsersSchema.parse(body);
+  const { pageIndex, pageSize, phone } = params;
 
-  const [{ count }] = await db
-    .select({ count: sql.count() })
-    .from(schema.userTable)
-    .where(
-      sql.and(
-        params.phone ? sql.eq(schema.userTable.phone, params.phone) : undefined,
-        params.nickname
-          ? sql.eq(schema.userTable.nickname, params.nickname)
-          : undefined,
-      ),
-    )
-    .limit(1);
+  const { rows, total } = await userHelper.getUsers({
+    pageIndex,
+    pageSize,
+    phone,
+  });
 
-  const rows = await db
-    .select()
-    .from(schema.userTable)
-    .where(
-      sql.and(
-        params.phone ? sql.eq(schema.userTable.phone, params.phone) : undefined,
-        params.nickname
-          ? sql.eq(schema.userTable.nickname, params.nickname)
-          : undefined,
-      ),
-    )
-    .offset(params.pageIndex * params.pageSize)
-    .limit(params.pageSize);
-
-  return { rows, total: count };
+  return { rows, total };
 });

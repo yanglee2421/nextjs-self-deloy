@@ -1,14 +1,10 @@
 import React from "react";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { verifySession } from "@/shared/server/sesson";
+import { sessionHelper } from "@/shared/server/session";
 
 export default async function GuestLayout(props: React.PropsWithChildren) {
-  const cookieStore = await cookies();
-  const sessionId = cookieStore.get("sessionId")?.value;
-
   try {
-    await verifySession(sessionId);
+    await sessionHelper.verifySession();
   } catch {
     return props.children;
   }

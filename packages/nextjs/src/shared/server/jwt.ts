@@ -8,7 +8,7 @@ type JwtConstructorOptions = {
   algorithm?: jwt.Algorithm;
 };
 
-class Jwt {
+export class JWTHelper {
   #ACCESS_TOKEN_SECRET: string;
   #REFRESH_TOKEN_SECRET: string;
   #accessExpiresIn: jwt.SignOptions["expiresIn"];
@@ -55,34 +55,45 @@ class Jwt {
       this.getRefreshVerifyOptions(),
     );
   }
-  getAccessSignOptions(): jwt.SignOptions {
+  getAccessSignOptions() {
     return {
       expiresIn: this.#accessExpiresIn,
       algorithm: this.#algorithm,
-    };
+    } satisfies jwt.SignOptions;
   }
-  getRefreshSignOptions(): jwt.SignOptions {
+  getRefreshSignOptions() {
     return {
       expiresIn: this.#refreshExpiresIn,
       algorithm: this.#algorithm,
-    };
+    } satisfies jwt.SignOptions;
   }
-  getAccessVerifyOptions(): jwt.VerifyOptions {
+  getAccessVerifyOptions() {
     return {
       algorithms: [this.#algorithm],
-    };
+      complete: true,
+    } satisfies jwt.VerifyOptions;
   }
-  getRefreshVerifyOptions(): jwt.VerifyOptions {
+  getRefreshVerifyOptions() {
     return {
       algorithms: [this.#algorithm],
-    };
+      complete: true,
+    } satisfies jwt.VerifyOptions;
   }
   decodeJwt(token: string) {
     return jwt.decode(token);
   }
+  isExpiredError(error: unknown): error is jwt.TokenExpiredError {
+    return error instanceof jwt.TokenExpiredError;
+  }
+  isJwtError(error: unknown): error is jwt.JsonWebTokenError {
+    return error instanceof jwt.JsonWebTokenError;
+  }
+  isNotBeforeError(error: unknown): error is jwt.NotBeforeError {
+    return error instanceof jwt.NotBeforeError;
+  }
 }
 
-export const jwtInstance = new Jwt({
+export const jwtHelper = new JWTHelper({
   accessTokenSecret:
     process.env.ACCESS_TOKEN_SECRET || "default_access_token_secret",
   refreshTokenSecret:

@@ -24,135 +24,139 @@ type UpdateUserParams = {
   status?: boolean;
 };
 
-export const getUsers = async (params: GetUsersParams) => {
-  const { pageIndex, pageSize, phone } = params;
+class UserHelper {
+  async getUsers(params: GetUsersParams) {
+    const { pageIndex, pageSize, phone } = params;
 
-  const rows = await db
-    .select({
-      id: schema.userTable.id,
-      phone: schema.userTable.phone,
-      balance: schema.userTable.balance,
-      create_time: schema.userTable.create_time,
-      real_name: schema.userTable.real_name,
-      status: schema.userTable.status,
-      update_time: schema.userTable.update_time,
-      nickname: schema.userTable.nickname,
-    })
-    .from(schema.userTable)
-    .where(
-      sql.and(
-        phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
-      ),
-    )
-    .offset(pageIndex * pageSize)
-    .limit(pageSize);
+    const rows = await db
+      .select({
+        id: schema.userTable.id,
+        phone: schema.userTable.phone,
+        balance: schema.userTable.balance,
+        create_time: schema.userTable.create_time,
+        real_name: schema.userTable.real_name,
+        status: schema.userTable.status,
+        update_time: schema.userTable.update_time,
+        nickname: schema.userTable.nickname,
+      })
+      .from(schema.userTable)
+      .where(
+        sql.and(
+          phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
+        ),
+      )
+      .offset(pageIndex * pageSize)
+      .limit(pageSize);
 
-  const records = await db
-    .select({ count: sql.count() })
-    .from(schema.userTable)
-    .where(
-      sql.and(
-        phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
-      ),
-    )
-    .limit(1);
+    const records = await db
+      .select({ count: sql.count() })
+      .from(schema.userTable)
+      .where(
+        sql.and(
+          phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
+        ),
+      )
+      .limit(1);
 
-  const total = records.at(0)?.count || 0;
+    const total = records.at(0)?.count || 0;
 
-  return { rows, total };
-};
-
-export const getUserById = async (id: number) => {
-  const [user] = await db
-    .select({
-      id: schema.userTable.id,
-      phone: schema.userTable.phone,
-      balance: schema.userTable.balance,
-      create_time: schema.userTable.create_time,
-      real_name: schema.userTable.real_name,
-      status: schema.userTable.status,
-      update_time: schema.userTable.update_time,
-      nickname: schema.userTable.nickname,
-    })
-    .from(schema.userTable)
-    .where(sql.eq(schema.userTable.id, id))
-    .limit(1);
-
-  if (!user) {
-    throw new Error(`User #${id} not found`, { cause: 404 });
+    return { rows, total };
   }
 
-  return user;
-};
+  async getUserById(id: number) {
+    const [user] = await db
+      .select({
+        id: schema.userTable.id,
+        phone: schema.userTable.phone,
+        balance: schema.userTable.balance,
+        create_time: schema.userTable.create_time,
+        real_name: schema.userTable.real_name,
+        status: schema.userTable.status,
+        update_time: schema.userTable.update_time,
+        nickname: schema.userTable.nickname,
+      })
+      .from(schema.userTable)
+      .where(sql.eq(schema.userTable.id, id))
+      .limit(1);
 
-export const createUser = async (params: CreateUserParams) => {
-  let password;
+    if (!user) {
+      throw new Error(`User #${id} not found`, { cause: 404 });
+    }
 
-  if (params.password) {
-    password = await hash.hashPassword(params.password);
+    return user;
   }
 
-  const rows = await db
-    .insert(schema.userTable)
-    .values({
-      phone: params.phone,
-      password,
-      real_name: params.real_name,
-      nickname: params.nickname,
-      status: params.status,
-    })
-    .returning({
-      id: schema.userTable.id,
-      phone: schema.userTable.phone,
-      balance: schema.userTable.balance,
-      create_time: schema.userTable.create_time,
-      real_name: schema.userTable.real_name,
-      status: schema.userTable.status,
-      update_time: schema.userTable.update_time,
-      nickname: schema.userTable.nickname,
-    });
+  async createUser(params: CreateUserParams) {
+    let password;
 
-  return rows;
-};
+    if (params.password) {
+      password = await hash.hashPassword(params.password);
+    }
 
-export const deleteUser = async (id: number) => {
-  const rows = await db
-    .delete(schema.userTable)
-    .where(sql.eq(schema.userTable.id, id))
-    .returning({
-      id: schema.userTable.id,
-      phone: schema.userTable.phone,
-      balance: schema.userTable.balance,
-      create_time: schema.userTable.create_time,
-      real_name: schema.userTable.real_name,
-      status: schema.userTable.status,
-      update_time: schema.userTable.update_time,
-      nickname: schema.userTable.nickname,
-    });
+    const rows = await db
+      .insert(schema.userTable)
+      .values({
+        phone: params.phone,
+        password,
+        real_name: params.real_name,
+        nickname: params.nickname,
+        status: params.status,
+      })
+      .returning({
+        id: schema.userTable.id,
+        phone: schema.userTable.phone,
+        balance: schema.userTable.balance,
+        create_time: schema.userTable.create_time,
+        real_name: schema.userTable.real_name,
+        status: schema.userTable.status,
+        update_time: schema.userTable.update_time,
+        nickname: schema.userTable.nickname,
+      });
 
-  return rows;
-};
+    return rows;
+  }
 
-export const updateUser = async (id: number, params: UpdateUserParams) => {
-  const rows = await db
-    .update(schema.userTable)
-    .set({
-      phone: params.phone,
-      real_name: params.real_name,
-      nickname: params.nickname,
-      status: params.status,
-    })
-    .where(sql.eq(schema.userTable.id, id))
-    .returning({
-      id: schema.userTable.id,
-      phone: schema.userTable.phone,
-      balance: schema.userTable.balance,
-      create_time: schema.userTable.create_time,
-      real_name: schema.userTable.real_name,
-      status: schema.userTable.status,
-      update_time: schema.userTable.update_time,
-      nickname: schema.userTable.nickname,
-    });
+  async deleteUser(id: number) {
+    const rows = await db
+      .delete(schema.userTable)
+      .where(sql.eq(schema.userTable.id, id))
+      .returning({
+        id: schema.userTable.id,
+        phone: schema.userTable.phone,
+        balance: schema.userTable.balance,
+        create_time: schema.userTable.create_time,
+        real_name: schema.userTable.real_name,
+        status: schema.userTable.status,
+        update_time: schema.userTable.update_time,
+        nickname: schema.userTable.nickname,
+      });
 
-  return rows;
-};
+    return rows;
+  }
+
+  async updateUser(id: number, params: UpdateUserParams) {
+    const rows = await db
+      .update(schema.userTable)
+      .set({
+        phone: params.phone,
+        real_name: params.real_name,
+        nickname: params.nickname,
+        status: params.status,
+      })
+      .where(sql.eq(schema.userTable.id, id))
+      .returning({
+        id: schema.userTable.id,
+        phone: schema.userTable.phone,
+        balance: schema.userTable.balance,
+        create_time: schema.userTable.create_time,
+        real_name: schema.userTable.real_name,
+        status: schema.userTable.status,
+        update_time: schema.userTable.update_time,
+        nickname: schema.userTable.nickname,
+      });
+
+    return rows;
+  }
+}
+
+export const userHelper = new UserHelper();
