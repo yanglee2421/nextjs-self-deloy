@@ -198,13 +198,13 @@ export const UserTable = (props: UserTableProps) => {
       </Table>
       <div className="flex items-center justify-between border-t px-4 py-3">
         <div className="text-muted-foreground hidden flex-1 text-sm lg:flex">
-          {table.getFilteredSelectedRowModel().rows.length} of{" "}
-          {table.getFilteredRowModel().rows.length} row(s) selected.
+          {table.getFilteredSelectedRowModel().rows.length} /{" "}
+          {table.getFilteredRowModel().rows.length} 行已选择。
         </div>
         <div className="flex w-full items-center gap-8 lg:w-fit">
           <div className="hidden items-center gap-2 lg:flex">
             <Label htmlFor="rows-per-page" className="text-sm font-medium">
-              Rows per page
+              每页行数
             </Label>
             <Select
               value={`${props.pageSize}`}
@@ -225,8 +225,7 @@ export const UserTable = (props: UserTableProps) => {
             </Select>
           </div>
           <div className="flex w-fit items-center justify-center text-sm font-medium">
-            Page {props.pageIndex + 1} of{" "}
-            {Math.ceil(props.total / props.pageSize)}
+            {props.pageIndex + 1} / {Math.ceil(props.total / props.pageSize)}
           </div>
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
             <Button
@@ -235,7 +234,7 @@ export const UserTable = (props: UserTableProps) => {
               onClick={() => props.onPageIndexChange(0)}
               disabled={props.pageIndex === 0}
             >
-              <span className="sr-only">Go to first page</span>
+              <span className="sr-only">第一页</span>
               <ChevronsLeft />
             </Button>
             <Button
@@ -245,7 +244,7 @@ export const UserTable = (props: UserTableProps) => {
               onClick={() => props.onPageIndexChange(props.pageIndex - 1)}
               disabled={props.pageIndex === 0}
             >
-              <span className="sr-only">Go to previous page</span>
+              <span className="sr-only">上一页</span>
               <ChevronLeft />
             </Button>
             <Button
@@ -257,7 +256,7 @@ export const UserTable = (props: UserTableProps) => {
                 props.pageIndex >= Math.ceil(props.total / props.pageSize) - 1
               }
             >
-              <span className="sr-only">Go to next page</span>
+              <span className="sr-only">下一页</span>
               <ChevronRight />
             </Button>
             <Button
@@ -273,7 +272,7 @@ export const UserTable = (props: UserTableProps) => {
                 props.pageIndex >= Math.ceil(props.total / props.pageSize) - 1
               }
             >
-              <span className="sr-only">Go to last page</span>
+              <span className="sr-only">尾页</span>
               <ChevronsRight />
             </Button>
           </div>

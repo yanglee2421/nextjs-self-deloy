@@ -63,11 +63,12 @@ export const UserFilterForm = (props: UserFilterFormProps) => {
               return (
                 <Field orientation={"responsive"} data-invalid={isInvalid}>
                   <FieldContent>
-                    <FieldLabel>Phone</FieldLabel>
+                    <FieldLabel>手机号</FieldLabel>
                     <Input
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
+                      placeholder="搜索手机号"
                     />
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />

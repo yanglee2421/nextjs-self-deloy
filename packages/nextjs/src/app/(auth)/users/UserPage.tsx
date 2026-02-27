@@ -44,10 +44,8 @@ export const UserPage = () => {
       </Card>
       <Card className="pb-0">
         <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
-          <CardDescription>
-            Enter your email below to login to your account
-          </CardDescription>
+          <CardTitle>用户管理</CardTitle>
+          <CardDescription>管理系统中的用户信息</CardDescription>
           <CardAction>
             <Button
               disabled={query.isRefetching}

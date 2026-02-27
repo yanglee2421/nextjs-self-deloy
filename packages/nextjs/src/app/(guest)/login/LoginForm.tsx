@@ -68,8 +68,8 @@ export const LoginForm = () => {
       className="flex w-full flex-col gap-3"
     >
       <FieldSet>
-        <FieldLegend>登录</FieldLegend>
-        <FieldDescription>输入您的手机号和密码以登录。</FieldDescription>
+        <FieldLegend>欢迎使用紫云充电</FieldLegend>
+        <FieldDescription>登录您的账户以开始使用👏</FieldDescription>
         <FieldGroup>
           <form.Field name="phone">
             {(field) => {
@@ -125,7 +125,9 @@ export const LoginForm = () => {
                 </Button>
               )}
             </form.Subscribe>
-            <Divider>或</Divider>
+            <Divider>
+              <span className="text-muted-foreground text-sm">新用户？</span>
+            </Divider>
             <Button type="button" variant={"secondary"} asChild>
               <Link href="/signup">注册</Link>
             </Button>

@@ -23,10 +23,16 @@ z.config(zhCN());
 
 type FormValues = z.infer<typeof formSchema>;
 
-const formSchema = z.object({
-  phone: z.string().length(11),
-  password: z.string().min(6),
-});
+const formSchema = z
+  .object({
+    phone: z.string().length(11),
+    password: z.string().min(6),
+    confirmPassword: z.string().min(6),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "两次输入的密码不一致",
+    path: ["confirmPassword"],
+  });
 
 export const SignupForm = () => {
   const signup = useMutation({
@@ -41,6 +47,7 @@ export const SignupForm = () => {
     defaultValues: {
       phone: "",
       password: "",
+      confirmPassword: "",
     },
     validators: {
       onChange: formSchema,
@@ -68,8 +75,8 @@ export const SignupForm = () => {
       className="flex w-full flex-col gap-3"
     >
       <FieldSet>
-        <FieldLegend>注册</FieldLegend>
-        <FieldDescription>输入您的手机号和密码以注册。</FieldDescription>
+        <FieldLegend>注册账号</FieldLegend>
+        <FieldDescription>输入您的手机号和密码以注册🔒</FieldDescription>
         <FieldGroup>
           <form.Field name="phone">
             {(field) => {
@@ -117,6 +124,29 @@ export const SignupForm = () => {
               );
             }}
           </form.Field>
+          <form.Field name="confirmPassword">
+            {(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid;
+
+              return (
+                <Field data-invalid={isInvalid}>
+                  <FieldLabel htmlFor="confirmPassword">确认密码</FieldLabel>
+                  <Input
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    type="password"
+                    name="confirmPassword"
+                    placeholder="请再次输入密码"
+                    aria-invalid={isInvalid}
+                  />
+                  <FieldDescription>请再次输入您的密码。</FieldDescription>
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              );
+            }}
+          </form.Field>
           <Field>
             <form.Subscribe selector={(store) => store.canSubmit}>
               {(canSubmit) => (
@@ -125,7 +155,9 @@ export const SignupForm = () => {
                 </Button>
               )}
             </form.Subscribe>
-            <Divider>或</Divider>
+            <Divider>
+              <span className="text-muted-foreground text-sm">已有账号？</span>
+            </Divider>
             <Button type="button" variant={"secondary"} asChild>
               <Link href="/login">登录</Link>
             </Button>
