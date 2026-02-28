@@ -1,56 +1,98 @@
-import { z } from "zod";
+import z from "zod";
+import { jwtHelper } from "./server/jwt";
 
 export class HttpError extends Error {
-  status: number;
+  statusCode: number;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, statusCode: number) {
     super(message);
-    this.name = "HttpError";
-    this.status = status;
+    this.statusCode = statusCode;
   }
 }
 
-export const calculateErrorMessage = (
-  error: unknown,
-  fallbackMessage = "An unknown error occurred",
-): string => {
-  if (error instanceof z.ZodError) {
-    return JSON.stringify(
-      Object.fromEntries(
-        Array.from(
-          Map.groupBy(error.issues, (issue) => issue.path.join(".")),
-          ([key, issues]) => [
-            key,
-            issues.map((issue) => issue.message).join(", "),
-          ],
+export class UnauthorizedError extends HttpError {
+  constructor(message: string = "Unauthorized", statusCode: number = 401) {
+    super(message, statusCode);
+  }
+}
+
+export class NotFoundError extends HttpError {
+  constructor(message: string = "Not Found", statusCode: number = 404) {
+    super(message, statusCode);
+  }
+}
+
+class ErrorHelper {
+  calculateErrorMessage(
+    error: unknown,
+    defaultMessage: string = "An error occurred",
+  ) {
+    if (jwtHelper.isExpiredError(error)) {
+      return "ACCESS_TOKEN_EXPIRED";
+    }
+
+    if (error instanceof z.ZodError) {
+      return JSON.stringify(
+        Object.fromEntries(
+          Array.from(
+            Map.groupBy(error.issues, (issue) => issue.path.join(".")),
+            ([key, issuses]) => [
+              key,
+              issuses.map((issue) => issue.message).join(", "),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    }
+
+    if (error instanceof Error) {
+      return error.message;
+    }
+
+    if (typeof error === "string") {
+      return error;
+    }
+
+    return defaultMessage;
   }
 
-  if (error instanceof Error) {
-    return error.message;
+  calculateErrorStatusCode(error: unknown, defaultStatusCode: number = 500) {
+    if (jwtHelper.isExpiredError(error)) {
+      return 401;
+    }
+
+    if (jwtHelper.isNotBeforeError(error)) {
+      return 401;
+    }
+
+    if (jwtHelper.isJsonWebTokenError(error)) {
+      return 401;
+    }
+
+    if (error instanceof HttpError) {
+      return error.statusCode;
+    }
+
+    if (error instanceof z.ZodError) {
+      return 422;
+    }
+
+    if (error instanceof Error) {
+      return typeof error.cause === "number" ? error.cause : 500;
+    }
+
+    return defaultStatusCode;
   }
 
-  return fallbackMessage;
-};
+  atOneOrThrow<TElement>(list: TElement[]): TElement {
+    const [element] = list;
 
-export const calculateStatusCode = (error: unknown): number => {
-  if (error instanceof z.ZodError) {
-    return 422;
+    if (!element) {
+      throw new NotFoundError("Element not found.");
+    }
+
+    return element;
   }
+}
 
-  if (error instanceof HttpError) {
-    return error.status;
-  }
-
-  if (!(error instanceof Error)) {
-    return 500;
-  }
-
-  if (typeof error.cause !== "number") {
-    return 500;
-  }
-
-  return error.cause;
-};
+export const errorHelper = new ErrorHelper();

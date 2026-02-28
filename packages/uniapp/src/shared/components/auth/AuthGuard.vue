@@ -4,13 +4,13 @@ import { storeToRefs } from 'pinia'
 import { useAuthStore } from '@/shared/hooks/useAuthStore'
 import { httpClient } from '@/shared/httpClient'
 
-const { token } = storeToRefs(useAuthStore())
+const { refreshToken } = storeToRefs(useAuthStore())
 const { data, error, loading } = useWatcher(() => {
   return httpClient.Post('/auth/whoami')
 }, [token], {
   immediate: true,
   middleware: (_, next) => {
-    const authToken = unref(token)
+    const authToken = unref(refreshToken)
 
     if (!authToken) {
       return

@@ -3,60 +3,51 @@ import * as sql from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { cookies } from "next/headers";
 import { navigateHelper } from "./navigate";
+import { NotFoundError } from "../error";
+import { JWTHelper, jwtHelper } from "./jwt";
 
 class SessionDBHelper {
-  async create(userId: number, expiresAt: Date) {
-    const result = await db
+  create(userId: number, expiresAt: string) {
+    return db
       .insert(schema.sessionTable)
-      .values({
-        user_id: userId,
-        expires_at: expiresAt.toISOString(),
-      })
+      .values({ user_id: userId, expires_at: expiresAt })
       .returning();
-
-    return result;
   }
-  async delete(sessionId: string) {
-    const result = await db
+  delete(sessionId: string) {
+    return db
       .delete(schema.sessionTable)
       .where(sql.eq(schema.sessionTable.id, sessionId))
       .returning();
-
-    return result;
   }
-  async update(sessionId: string, expiresAt: Date) {
-    const result = await db
+  update(sessionId: string, expiresAt: string) {
+    return db
       .update(schema.sessionTable)
-      .set({ expires_at: expiresAt.toISOString() })
+      .set({ expires_at: expiresAt })
       .where(sql.eq(schema.sessionTable.id, sessionId))
       .returning();
-
-    return result;
   }
-  async read(sessionId: string) {
-    const result = await db
-      .select({
-        id: schema.sessionTable.id,
-        expires_at: schema.sessionTable.expires_at,
-      })
+  read(sessionId: string) {
+    return db
+      .select()
       .from(schema.sessionTable)
       .where(sql.eq(schema.sessionTable.id, sessionId))
       .limit(1);
-
-    return result;
   }
-  async isExpired(session: { expires_at: string }) {
-    const expires_at = new Date(session.expires_at).getTime();
 
-    return expires_at < Date.now();
+  clearExpired() {
+    return db
+      .delete(schema.sessionTable)
+      .where(sql.lt(schema.sessionTable.expires_at, new Date().toISOString()))
+      .returning();
   }
-  async isStale(
-    session: { expires_at: string },
-    refreshTokenExpireTime: number,
-  ) {
-    const expires_at = new Date(session.expires_at).getTime();
+
+  isExpired(session: schema.Session) {
+    return new Date(session.expires_at).getTime() < Date.now();
+  }
+  isStale(session: schema.Session, refreshTokenExpireTime: number) {
+    const expireTime = new Date(session.expires_at).getTime();
     const timeNow = Date.now();
-    const restTime = expires_at - timeNow;
+    const restTime = expireTime - timeNow;
 
     return Object.is(
       Math.min(Math.max(restTime, 0), refreshTokenExpireTime),
@@ -64,23 +55,14 @@ class SessionDBHelper {
     );
   }
 
-  // Redundancy function to delete all sessions of a user,
-  // used when user logs out from all devices or changes password
-  async deleteDBRecordsByUserId(userId: number) {
-    const result = await db
-      .delete(schema.sessionTable)
-      .where(sql.eq(schema.sessionTable.user_id, userId))
-      .returning();
+  atOneOrThrow<TElement>(elements: TElement[]): TElement {
+    const [element] = elements;
 
-    return result;
-  }
-  async clearExpired() {
-    const result = await db
-      .delete(schema.sessionTable)
-      .where(sql.lt(schema.sessionTable.expires_at, new Date().toISOString()))
-      .returning();
+    if (!element) {
+      throw new NotFoundError("Element not found.");
+    }
 
-    return result;
+    return element;
   }
 }
 
@@ -137,7 +119,10 @@ class SessionHelper {
   // Main Handlers
   async openSession(userId: number) {
     const expiresAt = new Date(Date.now() + this.#sessionExpireTime);
-    const [session] = await this.#dbHelper.create(userId, expiresAt);
+    const [session] = await this.#dbHelper.create(
+      userId,
+      expiresAt.toISOString(),
+    );
 
     if (!session) {
       throw navigateHelper.navigateToLogin();
@@ -158,7 +143,10 @@ class SessionHelper {
   async updateSession() {
     const expiresAt = new Date(Date.now() + this.#sessionExpireTime);
     const sessionId = await this.#cookieHelper.read();
-    const result = await this.#dbHelper.update(sessionId, expiresAt);
+    const result = await this.#dbHelper.update(
+      sessionId,
+      expiresAt.toISOString(),
+    );
 
     await this.#cookieHelper.upsert(sessionId, expiresAt);
 
@@ -208,13 +196,86 @@ class SessionHelper {
   }
 }
 
+class JWTSessions {
+  #expiresIn: number;
+  #dbHelper: SessionDBHelper;
+  #jwtHelper: JWTHelper;
+
+  constructor(
+    expiresIn: number,
+    dbHelper: SessionDBHelper,
+    jwtHelper: JWTHelper,
+  ) {
+    this.#expiresIn = expiresIn;
+    this.#dbHelper = dbHelper;
+    this.#jwtHelper = jwtHelper;
+  }
+
+  async open(userId: number) {
+    const expiresAt = new Date(Date.now() + this.#expiresIn);
+    const sessions = await this.#dbHelper.create(
+      userId,
+      expiresAt.toISOString(),
+    );
+    const session = this.#dbHelper.atOneOrThrow(sessions);
+    const refreshToken = this.#jwtHelper.signRefreshJwt({
+      userId,
+      sessionId: session.id,
+    });
+
+    return refreshToken;
+  }
+  close(token: string) {
+    const { sessionId } = this.#jwtHelper.verifyRefreshJwt(token);
+
+    return this.#dbHelper.delete(sessionId);
+  }
+  async update(token: string) {
+    const { sessionId } = this.#jwtHelper.verifyRefreshJwt(token);
+    const expiresAt = new Date(Date.now() + this.#expiresIn);
+    const sessions = await this.#dbHelper.update(
+      sessionId,
+      expiresAt.toISOString(),
+    );
+    const session = this.#dbHelper.atOneOrThrow(sessions);
+
+    return this.#jwtHelper.signRefreshJwt({
+      userId: session.user_id,
+      sessionId: session.id,
+    });
+  }
+  async verify(token: string) {
+    if (Math.random() < 0.01) {
+      await this.#dbHelper.clearExpired();
+    }
+
+    const { sessionId } = this.#jwtHelper.verifyRefreshJwt(token);
+    const sessions = await this.#dbHelper.read(sessionId);
+    const session = this.#dbHelper.atOneOrThrow(sessions);
+
+    if (this.#dbHelper.isExpired(session)) {
+      await this.#dbHelper.delete(sessionId);
+      throw new Error("Session expired.");
+    }
+
+    return session;
+  }
+}
+
+const SESSION_EXPIRE_TIME = 1000 * 60 * 60 * 24 * 7;
+const SESSION_STABLE_TIME = 1000 * 60 * 60 * 24;
 const sessionDBHelper = new SessionDBHelper();
 const sessionCookieHelper = new SessionCookieHelper("sessionId");
 export const sessionHelper = new SessionHelper(
   // 7 days
-  1000 * 60 * 60 * 24 * 7,
+  SESSION_EXPIRE_TIME,
   // 1 day
-  1000 * 60 * 60 * 24,
+  SESSION_STABLE_TIME,
   sessionDBHelper,
   sessionCookieHelper,
+);
+export const jwtSessions = new JWTSessions(
+  SESSION_EXPIRE_TIME,
+  sessionDBHelper,
+  jwtHelper,
 );

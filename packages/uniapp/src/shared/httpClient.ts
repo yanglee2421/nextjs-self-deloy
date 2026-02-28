@@ -11,11 +11,19 @@ export const httpClient = createAlova({
   // statesHook: vueHook,
   ...AdapterUniapp(),
   beforeRequest: (method) => {
-    const token = useAuthStore().token
+    const token = useAuthStore().accessToken
 
-    if (token) {
-      method.config.headers.Authorization = `Bearer ${token}`
+    if (!token) {
+      return
     }
+
+    const authorizationHeader = method.config.headers.Authorization
+
+    if (authorizationHeader) {
+      return
+    }
+
+    method.config.headers.Authorization = `Bearer ${token}`
   },
   responded: {
     onError: async (error, method) => {
@@ -23,24 +31,20 @@ export const httpClient = createAlova({
 
       throw error
     },
-    onSuccess: async (response) => {
+    onSuccess: async (response, method) => {
       console.log('responded.onSuccess', response)
-
+      const status = response.statusCode
+      const message = response.data?.message
+      const authorizationHeader = method.config.headers?.Authorization
       const isStatusValid = calculateIsClamped(response.statusCode, 200, 299)
+      const isUnauthorized = status === 401
 
       if (isStatusValid) {
         return response
       }
 
-      const isUnauthorized = response.statusCode === 401
-
       if (isUnauthorized) {
-        try {
-          await refreshToken()
-        }
-        catch {
-          await logout()
-        }
+        await refreshToken()
       }
 
       const responseError = Reflect.get(new Object(response), 'data')
@@ -52,11 +56,18 @@ export const httpClient = createAlova({
 })
 
 export async function refreshToken() {
-  const token = await httpClient.Post('/auth/refresh-token')
-  useAuthStore().setToken(`${token}`)
+  const response = await httpClient.Post<{
+    accessToken: string
+    refreshToken: string
+  }>('/auth/refresh')
+  const { accessToken, refreshToken } = response
+
+  useAuthStore().setAccessToken(`${accessToken}`)
+  useAuthStore().setRefreshToken(`${refreshToken}`)
 }
 
 export async function logout() {
-  useAuthStore().setToken('')
+  useAuthStore().setAccessToken('')
+  useAuthStore().setRefreshToken('')
   await router.replaceAll({ name: 'login', animationType: 'none' })
 }

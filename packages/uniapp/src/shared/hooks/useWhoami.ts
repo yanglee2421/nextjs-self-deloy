@@ -5,14 +5,17 @@ import { useAuthStore } from '@/shared/hooks/useAuthStore'
 import { httpClient } from '@/shared/httpClient'
 
 export function useWhoami() {
-  const { token } = storeToRefs(useAuthStore())
+  const { refreshToken } = storeToRefs(useAuthStore())
 
   return useWatcher(() => {
-    return httpClient.Post('/auth/whoami')
-  }, [token], {
+    return httpClient.Post('/auth/whoami', {}, {
+      enableCache: true,
+      cacheFor: Infinity,
+    })
+  }, [refreshToken], {
     immediate: true,
     middleware: (_, next) => {
-      const authToken = unref(token)
+      const authToken = unref(refreshToken)
 
       if (!authToken) {
         return
@@ -20,5 +23,6 @@ export function useWhoami() {
 
       return next()
     },
+
   })
 }

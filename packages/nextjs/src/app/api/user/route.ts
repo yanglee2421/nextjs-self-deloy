@@ -1,6 +1,7 @@
-import { routeHelper } from "@/shared/server/route";
-import { userHelper } from "@/shared/server/user";
 import { z } from "zod";
+import { jwtHelper } from "@/shared/server/jwt";
+import { userHelper } from "@/shared/server/user";
+import { routeHelper } from "@/shared/server/route";
 
 const getUsersSchema = z.object({
   pageIndex: z.int().min(0).default(0),
@@ -10,7 +11,9 @@ const getUsersSchema = z.object({
 });
 
 export const GET = routeHelper.createRouteHandler(async (request: Request) => {
-  routeHelper.verifyAccessTokenFromRequest(request);
+  const authorizationHeader = routeHelper.getAuthorizationFromRequest(request);
+  const token = jwtHelper.authorizationHeaderToToken(authorizationHeader);
+  jwtHelper.verifyAccessJwt(token);
 
   const body = await request.json();
   const params = getUsersSchema.parse(body);

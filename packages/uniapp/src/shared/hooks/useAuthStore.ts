@@ -13,11 +13,16 @@ interface User {
 }
 
 export const useAuthStore = defineStore('auth', () => {
-  const token = ref<string>('')
+  const accessToken = ref<string>('')
+  const refreshToken = ref<string>('')
   const user = ref<User | null>(null)
 
-  function setToken(newToken: string) {
-    token.value = newToken
+  function setAccessToken(newToken: string) {
+    accessToken.value = newToken
+  }
+
+  function setRefreshToken(newToken: string) {
+    refreshToken.value = newToken
   }
 
   function setUser(newUser: User | null) {
@@ -25,9 +30,11 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   return {
-    token,
+    accessToken,
+    refreshToken,
     user,
-    setToken,
+    setAccessToken,
+    setRefreshToken,
     setUser,
   }
 })

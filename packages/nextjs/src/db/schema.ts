@@ -13,6 +13,7 @@ import {
 export type User = typeof userTable.$inferSelect;
 export type ChargingCabinet = typeof chargingCabinetTable.$inferSelect;
 export type ChargingSocket = typeof chargingSocketTable.$inferSelect;
+export type Session = typeof sessionTable.$inferSelect;
 
 export const socketTypeEnum = pgEnum("socket_type", [
   "fast",

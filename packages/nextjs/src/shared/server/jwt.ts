@@ -1,4 +1,6 @@
 import jwt from "jsonwebtoken";
+import z from "zod";
+import { UnauthorizedError } from "../error";
 
 type JwtConstructorOptions = {
   accessTokenSecret?: string;
@@ -7,6 +9,20 @@ type JwtConstructorOptions = {
   refreshExpiresIn?: jwt.SignOptions["expiresIn"];
   algorithm?: jwt.Algorithm;
 };
+
+type RefreshPayload = z.infer<typeof refreshPayloadSchema>;
+type AccessPayload = z.infer<typeof accessPayloadSchema>;
+
+const refreshPayloadSchema = z.object({
+  userId: z.number(),
+  sessionId: z.string(),
+});
+
+const accessPayloadSchema = z
+  .object({
+    userId: z.number(),
+  })
+  .loose();
 
 export class JWTHelper {
   #ACCESS_TOKEN_SECRET: string;
@@ -29,67 +45,84 @@ export class JWTHelper {
     this.#algorithm = algorithm;
   }
 
-  signAccessJwt(payload: object) {
+  signAccessJwt(payload: AccessPayload) {
     return jwt.sign(payload, this.#ACCESS_TOKEN_SECRET, {
       expiresIn: this.#accessExpiresIn,
       algorithm: this.#algorithm,
     });
   }
-  signRefreshJwt(payload: object) {
+  signRefreshJwt(payload: RefreshPayload) {
     return jwt.sign(payload, this.#REFRESH_TOKEN_SECRET, {
       expiresIn: this.#refreshExpiresIn,
       algorithm: this.#algorithm,
     });
   }
   verifyAccessJwt(token: string) {
-    return jwt.verify(
+    const payload = jwt.verify(
       token,
       this.#ACCESS_TOKEN_SECRET,
-      this.getAccessVerifyOptions(),
+      this.getVerifyOptions(),
     );
+
+    return accessPayloadSchema.parse(payload);
   }
   verifyRefreshJwt(token: string) {
-    return jwt.verify(
+    const payload = jwt.verify(
       token,
       this.#REFRESH_TOKEN_SECRET,
-      this.getRefreshVerifyOptions(),
+      this.getVerifyOptions(),
     );
+
+    return refreshPayloadSchema.parse(payload);
   }
-  getAccessSignOptions() {
-    return {
-      expiresIn: this.#accessExpiresIn,
-      algorithm: this.#algorithm,
-    } satisfies jwt.SignOptions;
-  }
-  getRefreshSignOptions() {
+
+  // Shared Logic
+  getSignOptions() {
     return {
       expiresIn: this.#refreshExpiresIn,
       algorithm: this.#algorithm,
     } satisfies jwt.SignOptions;
   }
-  getAccessVerifyOptions() {
+  getVerifyOptions() {
     return {
       algorithms: [this.#algorithm],
-      complete: true,
+      complete: false,
     } satisfies jwt.VerifyOptions;
   }
-  getRefreshVerifyOptions() {
-    return {
-      algorithms: [this.#algorithm],
-      complete: true,
-    } satisfies jwt.VerifyOptions;
+  decode(token: string) {
+    const payload = jwt.decode(token);
+
+    return accessPayloadSchema.parse(payload);
   }
-  decodeJwt(token: string) {
-    return jwt.decode(token);
-  }
-  isExpiredError(error: unknown): error is jwt.TokenExpiredError {
+
+  // Error Handling
+  isExpiredError(error: unknown) {
     return error instanceof jwt.TokenExpiredError;
   }
-  isJwtError(error: unknown): error is jwt.JsonWebTokenError {
+  isJsonWebTokenError(error: unknown) {
     return error instanceof jwt.JsonWebTokenError;
   }
-  isNotBeforeError(error: unknown): error is jwt.NotBeforeError {
+  isNotBeforeError(error: unknown) {
     return error instanceof jwt.NotBeforeError;
+  }
+
+  // Utility
+  authorizationHeaderToToken(header?: string | null) {
+    if (!header) {
+      throw new UnauthorizedError("Authorization header missing");
+    }
+
+    const [schema, token] = header.split(" ");
+
+    if (schema !== "Bearer") {
+      throw new UnauthorizedError("Invalid authorization header format");
+    }
+
+    if (!token) {
+      throw new UnauthorizedError("Token missing in authorization header");
+    }
+
+    return token;
   }
 }
 
