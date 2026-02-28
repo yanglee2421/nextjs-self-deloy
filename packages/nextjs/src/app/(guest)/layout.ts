@@ -1,13 +1,15 @@
 import React from "react";
-import { redirect } from "next/navigation";
 import { sessionHelper } from "@/shared/server/session";
+import { navigateHelper } from "@/shared/server/navigate";
 
 export default async function GuestLayout(props: React.PropsWithChildren) {
   try {
-    await sessionHelper.verifySession();
-  } catch {
+    await sessionHelper.verifySession(true);
+  } catch (error) {
+    console.error(error);
+
     return props.children;
   }
 
-  redirect("/");
+  navigateHelper.navigateToHome();
 }

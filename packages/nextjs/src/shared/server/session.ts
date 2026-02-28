@@ -2,25 +2,10 @@ import { db } from "@/db";
 import * as sql from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { cookies } from "next/headers";
+import { navigateHelper } from "./navigate";
 
-class SessionHelper {
-  // 7 days
-  #sessionExpireTime;
-  #sessionCookieKey;
-  #refreshTokenExpireTime;
-
-  constructor(
-    sessionExpireTime: number,
-    sessionCookieKey: string,
-    refreshTokenExpireTime: number,
-  ) {
-    this.#sessionExpireTime = sessionExpireTime;
-    this.#sessionCookieKey = sessionCookieKey;
-    this.#refreshTokenExpireTime = refreshTokenExpireTime;
-  }
-
-  // Basic Database Operations
-  async createDBRecord(userId: number, expiresAt: Date) {
+class SessionDBHelper {
+  async create(userId: number, expiresAt: Date) {
     const result = await db
       .insert(schema.sessionTable)
       .values({
@@ -31,7 +16,7 @@ class SessionHelper {
 
     return result;
   }
-  async deleteDBRecord(sessionId: string) {
+  async delete(sessionId: string) {
     const result = await db
       .delete(schema.sessionTable)
       .where(sql.eq(schema.sessionTable.id, sessionId))
@@ -39,7 +24,7 @@ class SessionHelper {
 
     return result;
   }
-  async updateDBRecord(sessionId: string, expiresAt: Date) {
+  async update(sessionId: string, expiresAt: Date) {
     const result = await db
       .update(schema.sessionTable)
       .set({ expires_at: expiresAt.toISOString() })
@@ -48,7 +33,7 @@ class SessionHelper {
 
     return result;
   }
-  async getDBRecordById(sessionId: string) {
+  async read(sessionId: string) {
     const result = await db
       .select({
         id: schema.sessionTable.id,
@@ -60,119 +45,23 @@ class SessionHelper {
 
     return result;
   }
+  async isExpired(session: { expires_at: string }) {
+    const expires_at = new Date(session.expires_at).getTime();
 
-  // Basic Cookie Operations
-  async createCookie(sessionId: string) {
-    const cookieStore = await cookies();
-    const expires = new Date(Date.now() + this.#sessionExpireTime);
-
-    cookieStore.set(this.#sessionCookieKey, sessionId, {
-      sameSite: "strict",
-      expires,
-    });
-
-    return expires;
+    return expires_at < Date.now();
   }
-  async deleteCookie() {
-    const cookieStore = await cookies();
-    cookieStore.delete("sessionId");
-  }
-  async updateCookie(sessionId: string, expires: Date) {
-    const cookieStore = await cookies();
-    cookieStore.set(this.#sessionCookieKey, sessionId, {
-      sameSite: "strict",
-      expires,
-    });
-  }
-  async readCookie() {
-    const cookieStore = await cookies();
-    const sessionId = cookieStore.get(this.#sessionCookieKey)?.value;
-
-    return sessionId;
-  }
-
-  // Main Handlers
-  async openSession(userId: number) {
-    const expiresAt = new Date(Date.now() + this.#sessionExpireTime);
-    const [session] = await this.createDBRecord(userId, expiresAt);
-
-    if (!session) {
-      throw new Error("Failed to create session");
-    }
-
-    await this.createCookie(session.id);
-
-    return session;
-  }
-  async closeSession() {
-    const sessionId = await this.getSessionIdFromCookie();
-    const result = await this.deleteDBRecord(sessionId);
-
-    await this.deleteCookie();
-
-    return result;
-  }
-  async updateSession() {
-    const sessionId = await this.getSessionIdFromCookie();
-    const expiresAt = new Date(Date.now() + this.#sessionExpireTime);
-    const result = await this.updateDBRecord(sessionId, expiresAt);
-
-    await this.updateCookie(sessionId, expiresAt);
-
-    return result;
-  }
-  async verifySession() {
-    /*
-     * Randomly clear expired sessions with a low probability
-     * to avoid performance issues
-     */
-    if (Math.random() < 0.01) {
-      await this.clearExpiredDBRecords();
-    }
-
-    const sessionId = await this.getSessionIdFromCookie();
-    const [session] = await this.getDBRecordById(sessionId);
-
-    if (!session) {
-      throw new Error("Session not found");
-    }
-
+  async isStale(
+    session: { expires_at: string },
+    refreshTokenExpireTime: number,
+  ) {
     const expires_at = new Date(session.expires_at).getTime();
     const timeNow = Date.now();
     const restTime = expires_at - timeNow;
 
-    if (restTime > this.#refreshTokenExpireTime) {
-      return session;
-    }
-
-    if (restTime <= 0) {
-      await this.closeSession();
-      throw new Error("Session expired");
-    }
-
-    const result = await this.updateSession();
-
-    return result;
-  }
-
-  // Utils Logic
-  async getSessionIdFromCookie() {
-    const cookieStore = await cookies();
-    const sessionId = cookieStore.get("sessionId")?.value;
-
-    if (!sessionId) {
-      throw new Error("Session ID not found in cookie");
-    }
-
-    return sessionId;
-  }
-  async clearExpiredDBRecords() {
-    const result = await db
-      .delete(schema.sessionTable)
-      .where(sql.lt(schema.sessionTable.expires_at, new Date().toISOString()))
-      .returning();
-
-    return result;
+    return Object.is(
+      Math.min(Math.max(restTime, 0), refreshTokenExpireTime),
+      restTime,
+    );
   }
 
   // Redundancy function to delete all sessions of a user,
@@ -185,12 +74,147 @@ class SessionHelper {
 
     return result;
   }
+  async clearExpired() {
+    const result = await db
+      .delete(schema.sessionTable)
+      .where(sql.lt(schema.sessionTable.expires_at, new Date().toISOString()))
+      .returning();
+
+    return result;
+  }
 }
 
+class SessionCookieHelper {
+  #sessionCookieKey;
+
+  constructor(sessionCookieKey: string) {
+    this.#sessionCookieKey = sessionCookieKey;
+  }
+
+  async upsert(sessionId: string, expires: Date) {
+    const cookieStore = await cookies();
+
+    cookieStore.set(this.#sessionCookieKey, sessionId, {
+      sameSite: "strict",
+      expires,
+    });
+  }
+  async delete() {
+    const cookieStore = await cookies();
+    cookieStore.delete(this.#sessionCookieKey);
+  }
+  async read() {
+    const cookieStore = await cookies();
+    const sessionId = cookieStore.get(this.#sessionCookieKey)?.value;
+
+    if (!sessionId) {
+      throw navigateHelper.navigateToLogin();
+    }
+
+    return sessionId;
+  }
+}
+
+class SessionHelper {
+  // 7 days
+  #sessionExpireTime;
+  #refreshTokenExpireTime;
+  #cookieHelper: SessionCookieHelper;
+  #dbHelper: SessionDBHelper;
+
+  constructor(
+    sessionExpireTime: number,
+    refreshTokenExpireTime: number,
+    dbHelper: SessionDBHelper,
+    cookieHelper: SessionCookieHelper,
+  ) {
+    this.#sessionExpireTime = sessionExpireTime;
+    this.#refreshTokenExpireTime = refreshTokenExpireTime;
+    this.#dbHelper = dbHelper;
+    this.#cookieHelper = cookieHelper;
+  }
+
+  // Main Handlers
+  async openSession(userId: number) {
+    const expiresAt = new Date(Date.now() + this.#sessionExpireTime);
+    const [session] = await this.#dbHelper.create(userId, expiresAt);
+
+    if (!session) {
+      throw navigateHelper.navigateToLogin();
+    }
+
+    await this.#cookieHelper.upsert(session.id, expiresAt);
+  }
+  async closeSession(isInRSC = false) {
+    const sessionId = await this.#cookieHelper.read();
+
+    await this.#dbHelper.delete(sessionId);
+
+    // In RSC, we can not delete cookie
+    if (isInRSC) return;
+
+    await this.#cookieHelper.delete();
+  }
+  async updateSession() {
+    const expiresAt = new Date(Date.now() + this.#sessionExpireTime);
+    const sessionId = await this.#cookieHelper.read();
+    const result = await this.#dbHelper.update(sessionId, expiresAt);
+
+    await this.#cookieHelper.upsert(sessionId, expiresAt);
+
+    return result;
+  }
+  async verifySession(isInRSC = false) {
+    /*
+     * Randomly clear expired sessions with a low probability
+     * to avoid performance issues
+     */
+    if (Math.random() < 0.01) {
+      await this.#dbHelper.clearExpired();
+    }
+
+    const sessionId = await this.#cookieHelper.read();
+    const [session] = await this.#dbHelper.read(sessionId);
+
+    if (!session) {
+      throw navigateHelper.navigateToLogin();
+    }
+
+    const isExpired = await this.#dbHelper.isExpired(session);
+    const isStale = await this.#dbHelper.isStale(
+      session,
+      this.#refreshTokenExpireTime,
+    );
+
+    if (isStale) {
+      return session;
+    }
+
+    if (isExpired) {
+      await this.closeSession(isInRSC);
+      throw navigateHelper.navigateToLogin();
+    }
+
+    // In RSC, we can not update session, so just return the session info
+    if (isInRSC) return session;
+
+    const [newSession] = await this.updateSession();
+
+    if (!newSession) {
+      throw navigateHelper.navigateToLogin();
+    }
+
+    return newSession;
+  }
+}
+
+const sessionDBHelper = new SessionDBHelper();
+const sessionCookieHelper = new SessionCookieHelper("sessionId");
 export const sessionHelper = new SessionHelper(
   // 7 days
   1000 * 60 * 60 * 24 * 7,
-  "sessionId",
   // 1 day
   1000 * 60 * 60 * 24,
+  sessionDBHelper,
+  sessionCookieHelper,
 );

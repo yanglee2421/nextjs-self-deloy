@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+export class HttpError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+  }
+}
+
 export const calculateErrorMessage = (
   error: unknown,
   fallbackMessage = "An unknown error occurred",
@@ -28,6 +38,10 @@ export const calculateErrorMessage = (
 export const calculateStatusCode = (error: unknown): number => {
   if (error instanceof z.ZodError) {
     return 422;
+  }
+
+  if (error instanceof HttpError) {
+    return error.status;
   }
 
   if (!(error instanceof Error)) {
