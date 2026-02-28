@@ -49,10 +49,13 @@ class SessionDBHelper {
     const timeNow = Date.now();
     const restTime = expireTime - timeNow;
 
-    return Object.is(
-      Math.min(Math.max(restTime, 0), refreshTokenExpireTime),
-      restTime,
-    );
+    return this.isClamped(restTime, 0, refreshTokenExpireTime);
+  }
+  isClamped(value: number, min: number, max: number) {
+    return Object.is(this.clamp(value, min, max), value);
+  }
+  clamp(value: number, min: number, max: number) {
+    return Math.min(Math.max(value, min), max);
   }
 
   atOneOrThrow<TElement>(elements: TElement[]): TElement {
