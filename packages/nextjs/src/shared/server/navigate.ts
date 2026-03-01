@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-export class NavigateHelper {
+export class NavigateService {
   static navigateToLogin(): never {
     throw redirect("/login");
   }
@@ -8,3 +8,5 @@ export class NavigateHelper {
     throw redirect("/");
   }
 }
+
+export { NavigateService as NavigateHelper };

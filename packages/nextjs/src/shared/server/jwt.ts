@@ -24,7 +24,7 @@ const accessPayloadSchema = z
   })
   .loose();
 
-export class JWTHelper {
+export class JWTService {
   #ACCESS_TOKEN_SECRET: string;
   #REFRESH_TOKEN_SECRET: string;
   #accessExpiresIn: jwt.SignOptions["expiresIn"];
@@ -125,3 +125,5 @@ export class JWTHelper {
     return token;
   }
 }
+
+export { JWTService as JWTHelper };

@@ -24,7 +24,7 @@ type UpdateUserParams = {
   status?: boolean;
 };
 
-export class UserHelper {
+export class UserService {
   #hash: Hash;
 
   constructor(hash: Hash) {
@@ -164,3 +164,5 @@ export class UserHelper {
     return rows;
   }
 }
+
+export { UserService as UserHelper };

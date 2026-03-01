@@ -3,7 +3,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { Hash } from "@/shared/server/hash";
 
-export class AuthHelper {
+export class AuthService {
   #hash: Hash;
 
   constructor(hash: Hash) {
@@ -68,3 +68,5 @@ export class AuthHelper {
     return result;
   }
 }
+
+export { AuthService as AuthHelper };

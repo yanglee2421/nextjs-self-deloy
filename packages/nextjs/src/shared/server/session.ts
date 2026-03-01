@@ -6,7 +6,7 @@ import { NavigateHelper } from "./navigate";
 import { NotFoundError } from "../error";
 import { JWTHelper } from "./jwt";
 
-export class SessionDBHelper {
+export class SessionDBService {
   create(userId: number, expiresAt: string) {
     return db
       .insert(schema.sessionTable)
@@ -69,7 +69,7 @@ export class SessionDBHelper {
   }
 }
 
-export class SessionCookieHelper {
+export class SessionCookieService {
   #sessionCookieKey;
 
   constructor(sessionCookieKey: string) {
@@ -100,18 +100,18 @@ export class SessionCookieHelper {
   }
 }
 
-export class SessionHelper {
+export class CookieSessionService {
   // 7 days
   #sessionExpireTime;
   #refreshTokenExpireTime;
-  #cookieHelper: SessionCookieHelper;
-  #dbHelper: SessionDBHelper;
+  #cookieHelper: SessionCookieService;
+  #dbHelper: SessionDBService;
 
   constructor(
     sessionExpireTime: number,
     refreshTokenExpireTime: number,
-    dbHelper: SessionDBHelper,
-    cookieHelper: SessionCookieHelper,
+    dbHelper: SessionDBService,
+    cookieHelper: SessionCookieService,
   ) {
     this.#sessionExpireTime = sessionExpireTime;
     this.#refreshTokenExpireTime = refreshTokenExpireTime;
@@ -199,14 +199,14 @@ export class SessionHelper {
   }
 }
 
-export class JWTSessions {
+export class JWTSessionService {
   #expiresIn: number;
-  #dbHelper: SessionDBHelper;
+  #dbHelper: SessionDBService;
   #jwtHelper: JWTHelper;
 
   constructor(
     expiresIn: number,
-    dbHelper: SessionDBHelper,
+    dbHelper: SessionDBService,
     jwtHelper: JWTHelper,
   ) {
     this.#expiresIn = expiresIn;
@@ -264,3 +264,10 @@ export class JWTSessions {
     return session;
   }
 }
+
+export {
+  CookieSessionService as SessionHelper,
+  JWTSessionService as JWTSessions,
+  SessionCookieService as SessionCookieHelper,
+  SessionDBService as SessionDBHelper,
+};
