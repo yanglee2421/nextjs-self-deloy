@@ -22,7 +22,7 @@ export class NotFoundError extends HttpError {
   }
 }
 
-export class ErrorHelper {
+export class ErrorService {
   #jwtHelper: JWTHelper;
 
   constructor(jwtHelper: JWTHelper) {
@@ -100,3 +100,5 @@ export class ErrorHelper {
     return element;
   }
 }
+
+export { ErrorService as ErrorHelper };

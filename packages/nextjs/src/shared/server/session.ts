@@ -1,10 +1,10 @@
 import { db } from "@/db";
-import * as sql from "drizzle-orm";
 import * as schema from "@/db/schema";
+import * as sql from "drizzle-orm";
 import { cookies } from "next/headers";
-import { NavigateHelper } from "./navigate";
-import { NotFoundError } from "../error";
-import { JWTHelper } from "./jwt";
+import { ErrorService } from "../error";
+import { JWTService } from "./jwt";
+import { NavigateService } from "./navigate";
 
 export class SessionDBService {
   create(userId: number, expiresAt: string) {
@@ -57,16 +57,6 @@ export class SessionDBService {
   clamp(value: number, min: number, max: number) {
     return Math.min(Math.max(value, min), max);
   }
-
-  atOneOrThrow<TElement>(elements: TElement[]): TElement {
-    const [element] = elements;
-
-    if (!element) {
-      throw new NotFoundError("Element not found.");
-    }
-
-    return element;
-  }
 }
 
 export class SessionCookieService {
@@ -93,7 +83,7 @@ export class SessionCookieService {
     const sessionId = cookieStore.get(this.#sessionCookieKey)?.value;
 
     if (!sessionId) {
-      throw NavigateHelper.navigateToLogin();
+      throw NavigateService.navigateToLogin();
     }
 
     return sessionId;
@@ -128,7 +118,7 @@ export class CookieSessionService {
     );
 
     if (!session) {
-      throw NavigateHelper.navigateToLogin();
+      throw NavigateService.navigateToLogin();
     }
 
     await this.#cookieHelper.upsert(session.id, expiresAt);
@@ -168,7 +158,7 @@ export class CookieSessionService {
     const [session] = await this.#dbHelper.read(sessionId);
 
     if (!session) {
-      throw NavigateHelper.navigateToLogin();
+      throw NavigateService.navigateToLogin();
     }
 
     const isExpired = await this.#dbHelper.isExpired(session);
@@ -183,7 +173,7 @@ export class CookieSessionService {
 
     if (isExpired) {
       await this.closeSession(isInRSC);
-      throw NavigateHelper.navigateToLogin();
+      throw NavigateService.navigateToLogin();
     }
 
     // In RSC, we can not update session, so just return the session info
@@ -192,7 +182,7 @@ export class CookieSessionService {
     const [newSession] = await this.updateSession();
 
     if (!newSession) {
-      throw NavigateHelper.navigateToLogin();
+      throw NavigateService.navigateToLogin();
     }
 
     return newSession;
@@ -202,16 +192,16 @@ export class CookieSessionService {
 export class JWTSessionService {
   #expiresIn: number;
   #dbHelper: SessionDBService;
-  #jwtHelper: JWTHelper;
+  #JWTService: JWTService;
 
   constructor(
     expiresIn: number,
     dbHelper: SessionDBService,
-    jwtHelper: JWTHelper,
+    JWTService: JWTService,
   ) {
     this.#expiresIn = expiresIn;
     this.#dbHelper = dbHelper;
-    this.#jwtHelper = jwtHelper;
+    this.#JWTService = JWTService;
   }
 
   async open(userId: number) {
@@ -220,8 +210,8 @@ export class JWTSessionService {
       userId,
       expiresAt.toISOString(),
     );
-    const session = this.#dbHelper.atOneOrThrow(sessions);
-    const refreshToken = this.#jwtHelper.signRefreshJwt({
+    const session = ErrorService.atOneOrThrow(sessions);
+    const refreshToken = this.#JWTService.signRefreshJwt({
       userId,
       sessionId: session.id,
     });
@@ -229,20 +219,20 @@ export class JWTSessionService {
     return refreshToken;
   }
   close(token: string) {
-    const { sessionId } = this.#jwtHelper.verifyRefreshJwt(token);
+    const { sessionId } = this.#JWTService.verifyRefreshJwt(token);
 
     return this.#dbHelper.delete(sessionId);
   }
   async update(token: string) {
-    const { sessionId } = this.#jwtHelper.verifyRefreshJwt(token);
+    const { sessionId } = this.#JWTService.verifyRefreshJwt(token);
     const expiresAt = new Date(Date.now() + this.#expiresIn);
     const sessions = await this.#dbHelper.update(
       sessionId,
       expiresAt.toISOString(),
     );
-    const session = this.#dbHelper.atOneOrThrow(sessions);
+    const session = ErrorService.atOneOrThrow(sessions);
 
-    return this.#jwtHelper.signRefreshJwt({
+    return this.#JWTService.signRefreshJwt({
       userId: session.user_id,
       sessionId: session.id,
     });
@@ -252,9 +242,9 @@ export class JWTSessionService {
       await this.#dbHelper.clearExpired();
     }
 
-    const { sessionId } = this.#jwtHelper.verifyRefreshJwt(token);
+    const { sessionId } = this.#JWTService.verifyRefreshJwt(token);
     const sessions = await this.#dbHelper.read(sessionId);
-    const session = this.#dbHelper.atOneOrThrow(sessions);
+    const session = ErrorService.atOneOrThrow(sessions);
 
     if (this.#dbHelper.isExpired(session)) {
       await this.#dbHelper.delete(sessionId);
@@ -266,8 +256,8 @@ export class JWTSessionService {
 }
 
 export {
-  CookieSessionService as SessionHelper,
   JWTSessionService as JWTSessions,
   SessionCookieService as SessionCookieHelper,
   SessionDBService as SessionDBHelper,
+  CookieSessionService as SessionHelper,
 };
