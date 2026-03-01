@@ -1,10 +1,17 @@
+import url from "node:url";
+import path from "node:path";
+import http from "node:http";
 import next from "next";
-import { createServer } from "node:http";
 
 const main = async () => {
-  const app = next({ dev: true });
+  const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
+  const app = next({
+    dev: true,
+    turbopack: true,
+    dir: path.resolve(__dirname, "../"),
+  });
   const handle = app.getRequestHandler();
-  const server = createServer(handle);
+  const server = http.createServer(handle);
 
   await app.prepare();
   server.listen(3000, () => {

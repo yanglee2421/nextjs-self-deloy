@@ -1,12 +1,10 @@
 import { redirect } from "next/navigation";
 
-class NavigateHelper {
-  navigateToLogin(): never {
+export class NavigateHelper {
+  static navigateToLogin(): never {
     throw redirect("/login");
   }
-  navigateToHome(): never {
+  static navigateToHome(): never {
     throw redirect("/");
   }
 }
-
-export const navigateHelper = new NavigateHelper();

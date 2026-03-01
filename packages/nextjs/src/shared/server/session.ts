@@ -2,11 +2,11 @@ import { db } from "@/db";
 import * as sql from "drizzle-orm";
 import * as schema from "@/db/schema";
 import { cookies } from "next/headers";
-import { navigateHelper } from "./navigate";
+import { NavigateHelper } from "./navigate";
 import { NotFoundError } from "../error";
-import { JWTHelper, jwtHelper } from "./jwt";
+import { JWTHelper } from "./jwt";
 
-class SessionDBHelper {
+export class SessionDBHelper {
   create(userId: number, expiresAt: string) {
     return db
       .insert(schema.sessionTable)
@@ -69,7 +69,7 @@ class SessionDBHelper {
   }
 }
 
-class SessionCookieHelper {
+export class SessionCookieHelper {
   #sessionCookieKey;
 
   constructor(sessionCookieKey: string) {
@@ -93,14 +93,14 @@ class SessionCookieHelper {
     const sessionId = cookieStore.get(this.#sessionCookieKey)?.value;
 
     if (!sessionId) {
-      throw navigateHelper.navigateToLogin();
+      throw NavigateHelper.navigateToLogin();
     }
 
     return sessionId;
   }
 }
 
-class SessionHelper {
+export class SessionHelper {
   // 7 days
   #sessionExpireTime;
   #refreshTokenExpireTime;
@@ -128,7 +128,7 @@ class SessionHelper {
     );
 
     if (!session) {
-      throw navigateHelper.navigateToLogin();
+      throw NavigateHelper.navigateToLogin();
     }
 
     await this.#cookieHelper.upsert(session.id, expiresAt);
@@ -168,7 +168,7 @@ class SessionHelper {
     const [session] = await this.#dbHelper.read(sessionId);
 
     if (!session) {
-      throw navigateHelper.navigateToLogin();
+      throw NavigateHelper.navigateToLogin();
     }
 
     const isExpired = await this.#dbHelper.isExpired(session);
@@ -183,7 +183,7 @@ class SessionHelper {
 
     if (isExpired) {
       await this.closeSession(isInRSC);
-      throw navigateHelper.navigateToLogin();
+      throw NavigateHelper.navigateToLogin();
     }
 
     // In RSC, we can not update session, so just return the session info
@@ -192,14 +192,14 @@ class SessionHelper {
     const [newSession] = await this.updateSession();
 
     if (!newSession) {
-      throw navigateHelper.navigateToLogin();
+      throw NavigateHelper.navigateToLogin();
     }
 
     return newSession;
   }
 }
 
-class JWTSessions {
+export class JWTSessions {
   #expiresIn: number;
   #dbHelper: SessionDBHelper;
   #jwtHelper: JWTHelper;
@@ -264,21 +264,3 @@ class JWTSessions {
     return session;
   }
 }
-
-const SESSION_EXPIRE_TIME = 1000 * 60 * 60 * 24 * 7;
-const SESSION_STABLE_TIME = 1000 * 60 * 60 * 24;
-const sessionDBHelper = new SessionDBHelper();
-const sessionCookieHelper = new SessionCookieHelper("sessionId");
-export const sessionHelper = new SessionHelper(
-  // 7 days
-  SESSION_EXPIRE_TIME,
-  // 1 day
-  SESSION_STABLE_TIME,
-  sessionDBHelper,
-  sessionCookieHelper,
-);
-export const jwtSessions = new JWTSessions(
-  SESSION_EXPIRE_TIME,
-  sessionDBHelper,
-  jwtHelper,
-);

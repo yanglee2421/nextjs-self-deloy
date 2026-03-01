@@ -1,5 +1,5 @@
 import z from "zod";
-import { jwtHelper } from "./server/jwt";
+import { JWTHelper } from "./server/jwt";
 
 export class HttpError extends Error {
   statusCode: number;
@@ -22,12 +22,18 @@ export class NotFoundError extends HttpError {
   }
 }
 
-class ErrorHelper {
+export class ErrorHelper {
+  #jwtHelper: JWTHelper;
+
+  constructor(jwtHelper: JWTHelper) {
+    this.#jwtHelper = jwtHelper;
+  }
+
   calculateErrorMessage(
     error: unknown,
     defaultMessage: string = "An error occurred",
   ) {
-    if (jwtHelper.isExpiredError(error)) {
+    if (this.#jwtHelper.isExpiredError(error)) {
       return "ACCESS_TOKEN_EXPIRED";
     }
 
@@ -57,15 +63,15 @@ class ErrorHelper {
   }
 
   calculateErrorStatusCode(error: unknown, defaultStatusCode: number = 500) {
-    if (jwtHelper.isExpiredError(error)) {
+    if (this.#jwtHelper.isExpiredError(error)) {
       return 401;
     }
 
-    if (jwtHelper.isNotBeforeError(error)) {
+    if (this.#jwtHelper.isNotBeforeError(error)) {
       return 401;
     }
 
-    if (jwtHelper.isJsonWebTokenError(error)) {
+    if (this.#jwtHelper.isJsonWebTokenError(error)) {
       return 401;
     }
 
@@ -84,7 +90,7 @@ class ErrorHelper {
     return defaultStatusCode;
   }
 
-  atOneOrThrow<TElement>(list: TElement[]): TElement {
+  static atOneOrThrow<TElement>(list: TElement[]): TElement {
     const [element] = list;
 
     if (!element) {
@@ -94,5 +100,3 @@ class ErrorHelper {
     return element;
   }
 }
-
-export const errorHelper = new ErrorHelper();

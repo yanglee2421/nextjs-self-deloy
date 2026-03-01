@@ -1,8 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { authHelper } from "./auth";
-import { userHelper } from "./user";
-import { sessionHelper } from "./session";
+import { RouteHelper } from "@/shared/server";
+
+const { authHelper, sessionHelper, userHelper } = RouteHelper.instance;
 
 export const logoutAction = async () => {
   await sessionHelper.verifySession();

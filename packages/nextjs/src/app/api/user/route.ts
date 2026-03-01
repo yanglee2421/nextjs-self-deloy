@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { jwtHelper } from "@/shared/server/jwt";
-import { userHelper } from "@/shared/server/user";
-import { routeHelper } from "@/shared/server/route";
+import { RouteHelper } from "@/shared/server";
+
+const { userHelper } = RouteHelper.instance;
 
 const getUsersSchema = z.object({
   pageIndex: z.int().min(0).default(0),
@@ -10,20 +10,24 @@ const getUsersSchema = z.object({
   nickname: z.string().min(1).max(50).optional(),
 });
 
-export const GET = routeHelper.createRouteHandler(async (request: Request) => {
-  const authorizationHeader = routeHelper.getAuthorizationFromRequest(request);
-  const token = jwtHelper.authorizationHeaderToToken(authorizationHeader);
-  jwtHelper.verifyAccessJwt(token);
+export const GET = RouteHelper.instance.createHandler(
+  async (helper, request: Request) => {
+    const authorizationHeader =
+      RouteHelper.getAuthorizationFromRequest(request);
+    const token =
+      helper.jwtHelper.authorizationHeaderToToken(authorizationHeader);
+    helper.jwtHelper.verifyAccessJwt(token);
 
-  const body = await request.json();
-  const params = getUsersSchema.parse(body);
-  const { pageIndex, pageSize, phone } = params;
+    const body = await request.json();
+    const params = getUsersSchema.parse(body);
+    const { pageIndex, pageSize, phone } = params;
 
-  const { rows, total } = await userHelper.getUsers({
-    pageIndex,
-    pageSize,
-    phone,
-  });
+    const { rows, total } = await userHelper.getUsers({
+      pageIndex,
+      pageSize,
+      phone,
+    });
 
-  return { rows, total };
-});
+    return { rows, total };
+  },
+);

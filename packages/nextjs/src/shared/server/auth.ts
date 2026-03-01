@@ -1,9 +1,15 @@
 import * as sql from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { hash } from "@/shared/server/hash";
+import { Hash } from "@/shared/server/hash";
 
-class AuthHelper {
+export class AuthHelper {
+  #hash: Hash;
+
+  constructor(hash: Hash) {
+    this.#hash = hash;
+  }
+
   async login(phone: string, password: string) {
     const [user] = await db
       .select()
@@ -19,7 +25,10 @@ class AuthHelper {
       throw new Error("用户没有设置密码,不能使用密码登录", { cause: 422 });
     }
 
-    const isCompared = await hash.comparePassword(password, user.password);
+    const isCompared = await this.#hash.comparePassword(
+      password,
+      user.password,
+    );
 
     if (!isCompared) {
       throw new Error("手机号或密码错误", { cause: 422 });
@@ -37,7 +46,7 @@ class AuthHelper {
 
     if (existingUser) throw new Error("手机号已被注册", { cause: 422 });
 
-    const hashedPassword = await hash.hashPassword(password);
+    const hashedPassword = await this.#hash.hashPassword(password);
 
     const result = await db
       .insert(schema.userTable)
@@ -59,5 +68,3 @@ class AuthHelper {
     return result;
   }
 }
-
-export const authHelper = new AuthHelper();

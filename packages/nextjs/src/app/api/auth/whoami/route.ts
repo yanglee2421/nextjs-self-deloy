@@ -1,12 +1,16 @@
-import { userHelper } from "@/shared/server/user";
-import { routeHelper } from "@/shared/server/route";
-import { jwtHelper } from "@/shared/server/jwt";
+import { RouteHelper } from "@/shared/server";
 
-export const POST = routeHelper.createRouteHandler(async (request: Request) => {
-  const authorizationHeader = routeHelper.getAuthorizationFromRequest(request);
-  const token = jwtHelper.authorizationHeaderToToken(authorizationHeader);
-  const { userId } = jwtHelper.verifyAccessJwt(token);
-  const user = await userHelper.getUserById(userId);
+const { userHelper } = RouteHelper.instance;
 
-  return user;
-});
+export const POST = RouteHelper.instance.createHandler(
+  async (helper, request: Request) => {
+    const authorizationHeader =
+      RouteHelper.getAuthorizationFromRequest(request);
+    const token =
+      helper.jwtHelper.authorizationHeaderToToken(authorizationHeader);
+    const { userId } = helper.jwtHelper.verifyAccessJwt(token);
+    const user = await userHelper.getUserById(userId);
+
+    return user;
+  },
+);

@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
-import { hash } from "./hash";
+import { Hash } from "./hash";
 
 type GetUsersParams = {
   pageIndex: number;
@@ -24,7 +24,13 @@ type UpdateUserParams = {
   status?: boolean;
 };
 
-class UserHelper {
+export class UserHelper {
+  #hash: Hash;
+
+  constructor(hash: Hash) {
+    this.#hash = hash;
+  }
+
   async getUsers(params: GetUsersParams) {
     const { pageIndex, pageSize, phone } = params;
 
@@ -90,7 +96,7 @@ class UserHelper {
     let password;
 
     if (params.password) {
-      password = await hash.hashPassword(params.password);
+      password = await this.#hash.hashPassword(params.password);
     }
 
     const rows = await db
@@ -158,5 +164,3 @@ class UserHelper {
     return rows;
   }
 }
-
-export const userHelper = new UserHelper();

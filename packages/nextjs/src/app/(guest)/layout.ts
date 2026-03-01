@@ -1,6 +1,8 @@
 import React from "react";
-import { sessionHelper } from "@/shared/server/session";
-import { navigateHelper } from "@/shared/server/navigate";
+import { RouteHelper } from "@/shared/server";
+import { NavigateHelper } from "@/shared/server/navigate";
+
+const { sessionHelper } = RouteHelper.instance;
 
 export default async function GuestLayout(props: React.PropsWithChildren) {
   try {
@@ -11,5 +13,5 @@ export default async function GuestLayout(props: React.PropsWithChildren) {
     return props.children;
   }
 
-  navigateHelper.navigateToHome();
+  NavigateHelper.navigateToHome();
 }
