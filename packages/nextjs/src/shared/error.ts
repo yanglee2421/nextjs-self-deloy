@@ -90,14 +90,21 @@ export class ErrorService {
     return defaultStatusCode;
   }
 
-  static atOneOrThrow<TElement>(list: TElement[]): TElement {
+  static atOneOrThrow<TElement, TError extends Error>(
+    list: TElement[],
+    createError?: () => TError,
+  ): TElement {
     const [element] = list;
 
-    if (!element) {
-      throw new NotFoundError("Element not found.");
+    if (element) {
+      return element;
     }
 
-    return element;
+    if (typeof createError === "function") {
+      throw createError();
+    }
+
+    throw new NotFoundError("Element not found.");
   }
 }
 

@@ -3,6 +3,7 @@ import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
 import { cookies } from "next/headers";
 import { ErrorService } from "../error";
+import { isClamped } from "../math";
 import { JWTService } from "./jwt";
 import { NavigateService } from "./navigate";
 
@@ -41,21 +42,15 @@ export class SessionDBService {
       .returning();
   }
 
-  isExpired(session: schema.Session) {
+  static isExpired(session: schema.Session) {
     return new Date(session.expires_at).getTime() < Date.now();
   }
-  isStale(session: schema.Session, refreshTokenExpireTime: number) {
+  static isStale(session: schema.Session, stableTime: number) {
     const expireTime = new Date(session.expires_at).getTime();
     const timeNow = Date.now();
     const restTime = expireTime - timeNow;
 
-    return this.isClamped(restTime, 0, refreshTokenExpireTime);
-  }
-  isClamped(value: number, min: number, max: number) {
-    return Object.is(this.clamp(value, min, max), value);
-  }
-  clamp(value: number, min: number, max: number) {
-    return Math.min(Math.max(value, min), max);
+    return isClamped(restTime, 0, stableTime);
   }
 }
 
@@ -91,20 +86,19 @@ export class SessionCookieService {
 }
 
 export class CookieSessionService {
-  // 7 days
   #sessionExpireTime;
-  #refreshTokenExpireTime;
+  #sessionStableTime;
   #cookieHelper: SessionCookieService;
   #dbHelper: SessionDBService;
 
   constructor(
     sessionExpireTime: number,
-    refreshTokenExpireTime: number,
+    sessionStableTime: number,
     dbHelper: SessionDBService,
     cookieHelper: SessionCookieService,
   ) {
     this.#sessionExpireTime = sessionExpireTime;
-    this.#refreshTokenExpireTime = refreshTokenExpireTime;
+    this.#sessionStableTime = sessionStableTime;
     this.#dbHelper = dbHelper;
     this.#cookieHelper = cookieHelper;
   }
@@ -112,14 +106,11 @@ export class CookieSessionService {
   // Main Handlers
   async openSession(userId: number) {
     const expiresAt = new Date(Date.now() + this.#sessionExpireTime);
-    const [session] = await this.#dbHelper.create(
+    const sessions = await this.#dbHelper.create(
       userId,
       expiresAt.toISOString(),
     );
-
-    if (!session) {
-      throw NavigateService.navigateToLogin();
-    }
+    const session = ErrorService.atOneOrThrow(sessions);
 
     await this.#cookieHelper.upsert(session.id, expiresAt);
   }
@@ -155,35 +146,32 @@ export class CookieSessionService {
     }
 
     const sessionId = await this.#cookieHelper.read();
-    const [session] = await this.#dbHelper.read(sessionId);
-
-    if (!session) {
-      throw NavigateService.navigateToLogin();
-    }
-
-    const isExpired = await this.#dbHelper.isExpired(session);
-    const isStale = await this.#dbHelper.isStale(
-      session,
-      this.#refreshTokenExpireTime,
+    const sessions = await this.#dbHelper.read(sessionId);
+    const session = ErrorService.atOneOrThrow(
+      sessions,
+      NavigateService.navigateToLogin,
     );
 
-    if (isStale) {
-      return session;
-    }
+    const isExpired = SessionDBService.isExpired(session);
+    const isStale = SessionDBService.isStale(session, this.#sessionStableTime);
 
     if (isExpired) {
       await this.closeSession(isInRSC);
       throw NavigateService.navigateToLogin();
     }
 
+    if (!isStale) {
+      return session;
+    }
+
     // In RSC, we can not update session, so just return the session info
     if (isInRSC) return session;
 
-    const [newSession] = await this.updateSession();
-
-    if (!newSession) {
-      throw NavigateService.navigateToLogin();
-    }
+    const newSessions = await this.updateSession();
+    const newSession = ErrorService.atOneOrThrow(
+      newSessions,
+      NavigateService.navigateToLogin,
+    );
 
     return newSession;
   }
@@ -246,7 +234,7 @@ export class JWTSessionService {
     const sessions = await this.#dbHelper.read(sessionId);
     const session = ErrorService.atOneOrThrow(sessions);
 
-    if (this.#dbHelper.isExpired(session)) {
+    if (SessionDBService.isExpired(session)) {
       await this.#dbHelper.delete(sessionId);
       throw new Error("Session expired.");
     }
