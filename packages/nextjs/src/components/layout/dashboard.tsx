@@ -1,4 +1,6 @@
+"use client";
 import { ModeToggle } from "@/components/theme";
+import { usePathname } from "next/navigation";
 import React from "react";
 import { AppSidebar } from "../AppSidebar";
 import {
@@ -12,6 +14,57 @@ import {
 import { Separator } from "../ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar";
 
+type SegmentProps = {
+  segment: string;
+};
+
+const Segment = ({ segment }: SegmentProps) => {
+  switch (segment) {
+    case "users":
+      return "用户列表";
+    case "cabinets":
+      return "充电柜列表";
+    case "new":
+      return "新增";
+    default:
+      return segment;
+  }
+};
+
+const AppBreadcrumb = () => {
+  const pathname = usePathname();
+
+  const segments = pathname.split("/").filter(Boolean);
+
+  return (
+    <Breadcrumb>
+      <BreadcrumbList>
+        {segments.map((segment, index) => {
+          const isLast = Object.is(index + 1, segments.length);
+          const href = `/${segments.slice(0, index + 1).join("/")}`;
+
+          return (
+            <React.Fragment key={href}>
+              <BreadcrumbItem className="hidden md:block">
+                {isLast ? (
+                  <BreadcrumbPage>
+                    <Segment segment={segment} />
+                  </BreadcrumbPage>
+                ) : (
+                  <BreadcrumbLink href={href}>
+                    <Segment segment={segment} />
+                  </BreadcrumbLink>
+                )}
+              </BreadcrumbItem>
+              {isLast || <BreadcrumbSeparator className="hidden md:block" />}
+            </React.Fragment>
+          );
+        })}
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+};
+
 export const DashboardLayout = (props: React.PropsWithChildren) => {
   return (
     <SidebarProvider>
@@ -23,17 +76,7 @@ export const DashboardLayout = (props: React.PropsWithChildren) => {
             orientation="vertical"
             className="mr-2 data-[orientation=vertical]:h-4"
           />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>Data Fetching</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
+          <AppBreadcrumb />
           <div className="mx-auto"></div>
           <ModeToggle />
         </header>
