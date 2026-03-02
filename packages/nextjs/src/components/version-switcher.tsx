@@ -1,8 +1,4 @@
 "use client";
-
-import * as React from "react";
-import { Check, ChevronsUpDown, GalleryVerticalEnd } from "lucide-react";
-
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,14 +10,17 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+import { Check, ChevronsUpDown, GalleryVerticalEnd } from "lucide-react";
+import React from "react";
 
-export function VersionSwitcher({
-  versions,
-  defaultVersion,
-}: {
+type VersionSwitcherProps = {
   versions: string[];
   defaultVersion: string;
-}) {
+};
+
+export const VersionSwitcher = (props: VersionSwitcherProps) => {
+  const { versions, defaultVersion } = props;
+
   const [selectedVersion, setSelectedVersion] = React.useState(defaultVersion);
 
   return (
@@ -37,7 +36,7 @@ export function VersionSwitcher({
                 <GalleryVerticalEnd className="size-4" />
               </div>
               <div className="flex flex-col gap-0.5 leading-none">
-                <span className="font-medium">Documentation</span>
+                <span className="font-medium">紫云充电</span>
                 <span className="">v{selectedVersion}</span>
               </div>
               <ChevronsUpDown className="ml-auto" />
@@ -61,4 +60,4 @@ export function VersionSwitcher({
       </SidebarMenuItem>
     </SidebarMenu>
   );
-}
+};
