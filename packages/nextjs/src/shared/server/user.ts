@@ -93,6 +93,16 @@ export class UserService {
   }
 
   async createUser(params: CreateUserParams) {
+    const [existingUser] = await db
+      .select({ id: schema.userTable.id })
+      .from(schema.userTable)
+      .where(sql.eq(schema.userTable.phone, params.phone))
+      .limit(1);
+
+    if (existingUser) {
+      throw new Error(`手机号 ${params.phone} 已被注册`, { cause: 422 });
+    }
+
     let password;
 
     if (params.password) {

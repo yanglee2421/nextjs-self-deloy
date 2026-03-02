@@ -1,6 +1,6 @@
 "use client";
-import { z } from "zod";
-import { useForm } from "@tanstack/react-form";
+import { SpinnerWrapper } from "@/components/SpinnerWrapper";
+import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
@@ -12,11 +12,16 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import React from "react";
-import { Button } from "@/components/ui/button";
 import { createUserAction } from "@/shared/server/action";
+import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { RotateCcw, Save } from "lucide-react";
+import React from "react";
 import { toast } from "sonner";
+import { z } from "zod";
+import { zhCN } from "zod/locales";
+
+z.config(zhCN());
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -24,8 +29,8 @@ const formSchema = z
   .object({
     status: z.boolean(),
     phone: z.string().length(11),
-    nickname: z.string().max(255),
-    real_name: z.string().max(255),
+    nickname: z.string().max(16),
+    real_name: z.string().max(20),
     password: z.string().min(6),
     confirm_password: z.string().min(6),
   })
@@ -87,10 +92,8 @@ export const UserAddForm = () => {
       }}
     >
       <FieldSet>
-        <FieldLegend>Profile</FieldLegend>
-        <FieldDescription>
-          This appears on invoices and emails.
-        </FieldDescription>
+        <FieldLegend>新增用户</FieldLegend>
+        <FieldDescription>新增用户</FieldDescription>
         <FieldGroup>
           <form.Field name="phone">
             {(field) => {
@@ -107,10 +110,9 @@ export const UserAddForm = () => {
                     id="phone"
                     autoComplete="off"
                     placeholder="请输入手机号"
+                    aria-invalid={isInvalid}
                   />
-                  <FieldDescription>
-                    This appears on invoices and emails.
-                  </FieldDescription>
+                  <FieldDescription>请输入用户的手机号。</FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -132,10 +134,9 @@ export const UserAddForm = () => {
                     autoComplete="off"
                     placeholder="请输入密码"
                     type="password"
+                    aria-invalid={isInvalid}
                   />
-                  <FieldDescription>
-                    This appears on invoices and emails.
-                  </FieldDescription>
+                  <FieldDescription>请输入用户的密码。</FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -157,9 +158,10 @@ export const UserAddForm = () => {
                     autoComplete="off"
                     placeholder="请再次输入以确认密码"
                     type="password"
+                    aria-invalid={isInvalid}
                   />
                   <FieldDescription>
-                    This appears on invoices and emails.
+                    请再次输入密码以确认两次输入一致。
                   </FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
@@ -181,10 +183,9 @@ export const UserAddForm = () => {
                     id="nickname"
                     autoComplete="off"
                     placeholder="请输入昵称"
+                    aria-invalid={isInvalid}
                   />
-                  <FieldDescription>
-                    昵称将显示在发票和邮件中。
-                  </FieldDescription>
+                  <FieldDescription>昵称用于在系统中显示。</FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -205,9 +206,10 @@ export const UserAddForm = () => {
                     id="real_name"
                     autoComplete="off"
                     placeholder="请输入真实姓名"
+                    aria-invalid={isInvalid}
                   />
                   <FieldDescription>
-                    This appears on invoices and emails.
+                    实名认证需要使用真实姓名，确保用户身份的真实性。
                   </FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
@@ -234,10 +236,14 @@ export const UserAddForm = () => {
             }}
           </form.Field>
           <Field orientation="horizontal">
-            <Button type="submit" form={formId}>
+            <Button type="submit" form={formId} disabled={mutation.isPending}>
+              <SpinnerWrapper isLoading={mutation.isPending}>
+                <Save />
+              </SpinnerWrapper>
               保存更改
             </Button>
             <Button variant="outline" type="reset" form={formId}>
+              <RotateCcw />
               重置
             </Button>
           </Field>

@@ -1,4 +1,6 @@
 "use client";
+import { SpinnerWrapper } from "@/components/SpinnerWrapper";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -8,13 +10,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { getUsersAction } from "@/shared/server/action";
-import { UserFilterForm } from "./UserFilterForm";
-import { Button } from "@/components/ui/button";
-import { UserTable } from "./UserTable";
-import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, RefreshCcw } from "lucide-react";
 import Link from "next/link";
+import React from "react";
+import { UserFilterForm } from "./UserFilterForm";
+import { UserTable } from "./UserTable";
 
 export const UserPage = () => {
   const [phone, setPhone] = React.useState("");
@@ -34,6 +35,10 @@ export const UserPage = () => {
   return (
     <>
       <Card>
+        <CardHeader>
+          <CardTitle>用户管理</CardTitle>
+          <CardDescription>管理系统中的用户信息</CardDescription>
+        </CardHeader>
         <CardContent>
           <UserFilterForm
             onSubmit={(values) => {
@@ -53,8 +58,11 @@ export const UserPage = () => {
                 query.refetch();
               }}
               variant={"outline"}
+              size={"icon"}
             >
-              <RefreshCcw />
+              <SpinnerWrapper isLoading={query.isRefetching}>
+                <RefreshCcw />
+              </SpinnerWrapper>
             </Button>
           </CardAction>
         </CardHeader>

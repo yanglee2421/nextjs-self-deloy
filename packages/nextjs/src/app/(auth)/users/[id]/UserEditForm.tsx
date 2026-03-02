@@ -1,6 +1,6 @@
 "use client";
-import { z } from "zod";
-import { useForm } from "@tanstack/react-form";
+import { SpinnerWrapper } from "@/components/SpinnerWrapper";
+import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
@@ -12,11 +12,13 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import React from "react";
-import { Button } from "@/components/ui/button";
 import { updateUserAction } from "@/shared/server/action";
+import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { RotateCcw, Save } from "lucide-react";
+import React from "react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -24,9 +26,16 @@ const formSchema = z.object({
   id: z.number(),
   status: z.boolean(),
   phone: z.string().length(11),
-  nickname: z.string().max(255).nullable(),
-  real_name: z.string().max(255).nullable(),
-  balance: z.string(),
+  nickname: z.string().max(20).nullable(),
+  real_name: z.string().max(20).nullable(),
+  balance: z.string().refine(
+    (value) => {
+      return /^\d+(\.\d{1,2})?$/.test(value);
+    },
+    {
+      message: "余额必须是一个有效的金额，最多两位小数",
+    },
+  ),
 });
 
 type UserEditFormProps = {
@@ -87,10 +96,8 @@ export const UserEditForm = (props: UserEditFormProps) => {
       }}
     >
       <FieldSet>
-        <FieldLegend>Profile</FieldLegend>
-        <FieldDescription>
-          This appears on invoices and emails.
-        </FieldDescription>
+        <FieldLegend>编辑用户</FieldLegend>
+        <FieldDescription>编辑用户信息，更新后将立即生效。</FieldDescription>
         <FieldGroup>
           <form.Field name="phone">
             {(field) => {
@@ -107,10 +114,9 @@ export const UserEditForm = (props: UserEditFormProps) => {
                     id="phone"
                     autoComplete="off"
                     placeholder="请输入手机号"
+                    aria-invalid={isInvalid}
                   />
-                  <FieldDescription>
-                    This appears on invoices and emails.
-                  </FieldDescription>
+                  <FieldDescription>请输入用户的手机号。</FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -131,6 +137,7 @@ export const UserEditForm = (props: UserEditFormProps) => {
                     id="balance"
                     autoComplete="off"
                     placeholder="请输入余额"
+                    aria-invalid={isInvalid}
                   />
                   <FieldDescription>
                     余额将显示在发票和邮件中。
@@ -155,10 +162,9 @@ export const UserEditForm = (props: UserEditFormProps) => {
                     id="nickname"
                     autoComplete="off"
                     placeholder="请输入昵称"
+                    aria-invalid={isInvalid}
                   />
-                  <FieldDescription>
-                    昵称将显示在发票和邮件中。
-                  </FieldDescription>
+                  <FieldDescription>昵称用于在系统中显示。</FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
               );
@@ -179,9 +185,10 @@ export const UserEditForm = (props: UserEditFormProps) => {
                     id="real_name"
                     autoComplete="off"
                     placeholder="请输入真实姓名"
+                    aria-invalid={isInvalid}
                   />
                   <FieldDescription>
-                    This appears on invoices and emails.
+                    实名认证需要使用真实姓名，确保用户身份的真实性。
                   </FieldDescription>
                   {isInvalid && <FieldError errors={field.state.meta.errors} />}
                 </Field>
@@ -209,9 +216,13 @@ export const UserEditForm = (props: UserEditFormProps) => {
           </form.Field>
           <Field orientation="horizontal">
             <Button type="submit" form={formId}>
+              <SpinnerWrapper isLoading={mutation.isPending}>
+                <Save />
+              </SpinnerWrapper>
               保存更改
             </Button>
             <Button variant="outline" type="reset" form={formId}>
+              <RotateCcw />
               重置
             </Button>
           </Field>

@@ -1,5 +1,9 @@
 import { UserAddForm } from "./UserAddForm";
 
 export default function Page() {
-  return <UserAddForm />;
+  return (
+    <div className="p-6">
+      <UserAddForm />
+    </div>
+  );
 }

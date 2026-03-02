@@ -1,30 +1,12 @@
 "use client";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import {
-  Table,
-  TableHead,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableCell,
-} from "@/components/ui/table";
-import type { User } from "@/db/schema";
-import { Checkbox } from "@/components/ui/checkbox";
-import React from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  Delete,
-} from "lucide-react";
+  HoverCard,
+  HoverCardContent,
+  HoverCardTrigger,
+} from "@/components/ui/hover-card";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -32,9 +14,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import Link from "next/link";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { User } from "@/db/schema";
 import { deleteUserAction } from "@/shared/server/action";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  useReactTable,
+} from "@tanstack/react-table";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Trash,
+} from "lucide-react";
+import Link from "next/link";
+import React from "react";
 
 type Row = Omit<User, "password">;
 
@@ -48,25 +54,66 @@ const columns = [
   }),
   columnHelper.accessor("phone", {
     header: "手机号",
-  }),
-  columnHelper.accessor("balance", {}),
-  columnHelper.accessor("create_time", {
-    cell: ({ getValue }) => {
-      return new Date(getValue()).toLocaleString();
+    cell: ({ getValue, row }) => {
+      return (
+        <Button variant={"link"} asChild className="p-0">
+          <Link href={`/users/${row.id}`}>#{getValue()}</Link>
+        </Button>
+      );
     },
   }),
-  columnHelper.accessor("real_name", {}),
+  columnHelper.accessor("real_name", {
+    header: "实名",
+  }),
+  columnHelper.accessor("nickname", {
+    header: "昵称",
+  }),
+  columnHelper.accessor("balance", {
+    header: "余额",
+  }),
+
   columnHelper.accessor("status", {
+    header: "状态",
     cell: ({ getValue }) => {
       return <Checkbox checked={getValue()} aria-readonly />;
     },
   }),
-  columnHelper.accessor("update_time", {
+  columnHelper.accessor("create_time", {
+    header: "创建时间",
     cell: ({ getValue }) => {
-      return new Date(getValue()).toLocaleString();
+      return (
+        <HoverCard>
+          <HoverCardTrigger>
+            {new Date(getValue()).toLocaleDateString()}
+          </HoverCardTrigger>
+          <HoverCardContent>
+            {new Date(getValue()).toLocaleString("zh-CN", {
+              dateStyle: "full",
+              timeStyle: "medium",
+            })}
+          </HoverCardContent>
+        </HoverCard>
+      );
     },
   }),
-  columnHelper.accessor("nickname", {}),
+  columnHelper.accessor("update_time", {
+    header: "更新时间",
+    cell: ({ getValue }) => {
+      return (
+        <HoverCard>
+          <HoverCardTrigger>
+            {new Date(getValue()).toLocaleDateString()}
+          </HoverCardTrigger>
+          <HoverCardContent>
+            {new Date(getValue()).toLocaleString("zh-CN", {
+              dateStyle: "full",
+              timeStyle: "medium",
+            })}
+          </HoverCardContent>
+        </HoverCard>
+      );
+    },
+  }),
   columnHelper.display({
     id: "action",
     cell: ({ row }) => {
@@ -89,15 +136,24 @@ const DeleteCell = ({ id }: { id: number }) => {
     },
   });
 
+  const renderIcon = () => {
+    if (mutation.isPending) {
+      return <Spinner />;
+    }
+
+    return <Trash />;
+  };
+
   return (
     <Button
       onClick={() => {
         mutation.mutate(id);
       }}
       disabled={mutation.isPending}
-      className="bg-destructive"
+      variant={"outline"}
+      size={"icon"}
     >
-      <Delete />
+      {renderIcon()}
     </Button>
   );
 };
@@ -122,6 +178,11 @@ export const UserTable = (props: UserTableProps) => {
     columns,
     data: props.data,
     getRowId: (row) => row.id.toString(),
+    initialState: {
+      columnVisibility: {
+        id: false,
+      },
+    },
   });
 
   const renderRows = () => {

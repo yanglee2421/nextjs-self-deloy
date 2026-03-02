@@ -1,12 +1,12 @@
 import { ErrorHelper } from "@/shared/error";
+import { AuthHelper } from "@/shared/server/auth";
+import { JWTHelper } from "@/shared/server/jwt";
 import {
+  CookieSessionService,
   JWTSessions,
   SessionCookieHelper,
   SessionDBHelper,
-  SessionHelper,
 } from "@/shared/server/session";
-import { JWTHelper } from "@/shared/server/jwt";
-import { AuthHelper } from "@/shared/server/auth";
 import { Hash } from "./hash";
 import { UserHelper } from "./user";
 
@@ -31,7 +31,8 @@ export class ServiceContainer {
   jwtHelper: JWTHelper;
   errorHelper: ErrorHelper;
   jwtSessions: JWTSessions;
-  sessionHelper: SessionHelper;
+  sessionHelper: CookieSessionService;
+  cookieSessionService: CookieSessionService;
   userHelper: UserHelper;
 
   private constructor() {
@@ -49,7 +50,7 @@ export class ServiceContainer {
     const SESSION_STABLE_TIME = 1000 * 60 * 60 * 24;
     const sessionDBHelper = new SessionDBHelper();
     const sessionCookieHelper = new SessionCookieHelper("sessionId");
-    const sessionHelper = new SessionHelper(
+    const cookieSessionService = new CookieSessionService(
       // 7 days
       SESSION_EXPIRE_TIME,
       // 1 day
@@ -68,7 +69,8 @@ export class ServiceContainer {
     this.userHelper = userHelper;
     this.jwtSessions = jwtSessions;
     this.errorHelper = errorHelper;
-    this.sessionHelper = sessionHelper;
+    this.sessionHelper = cookieSessionService;
+    this.cookieSessionService = cookieSessionService;
   }
 
   createHandler<TRouteContext>(

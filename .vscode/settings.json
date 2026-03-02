@@ -1,27 +1,27 @@
 {
   // Disable the default formatter, use eslint instead
   // "prettier.enable": false,
-  // "editor.formatOnSave": false,
+  "editor.formatOnSave": true,
 
   // Auto fix
   "editor.codeActionsOnSave": {
-    "source.fixAll": "explicit",
-    "source.organizeImports": "explicit",
-    "source.sortImports": "explicit"
+    "source.organizeImports": "explicit"
+    // "source.fixAll": "explicit",
+    // "source.sortImports": "explicit"
   },
 
   // Silent the stylistic rules in you IDE, but still auto fix them
   "eslint.rules.customizations": [
-    { "rule": "style/*", "severity": "off", "fixable": true },
-    { "rule": "format/*", "severity": "off", "fixable": true },
-    { "rule": "*-indent", "severity": "off", "fixable": true },
-    { "rule": "*-spacing", "severity": "off", "fixable": true },
-    { "rule": "*-spaces", "severity": "off", "fixable": true },
-    { "rule": "*-order", "severity": "off", "fixable": true },
-    { "rule": "*-dangle", "severity": "off", "fixable": true },
-    { "rule": "*-newline", "severity": "off", "fixable": true },
-    { "rule": "*quotes", "severity": "off", "fixable": true },
-    { "rule": "*semi", "severity": "off", "fixable": true }
+    { "rule": "style/*", "severity": "off", "fixable": false },
+    { "rule": "format/*", "severity": "off", "fixable": false },
+    { "rule": "*-indent", "severity": "off", "fixable": false },
+    { "rule": "*-spacing", "severity": "off", "fixable": false },
+    { "rule": "*-spaces", "severity": "off", "fixable": false },
+    { "rule": "*-order", "severity": "off", "fixable": false },
+    { "rule": "*-dangle", "severity": "off", "fixable": false },
+    { "rule": "*-newline", "severity": "off", "fixable": false },
+    { "rule": "*quotes", "severity": "off", "fixable": false },
+    { "rule": "*semi", "severity": "off", "fixable": false }
   ],
 
   // Enable eslint for all supported languages

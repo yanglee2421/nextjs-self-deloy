@@ -1,18 +1,19 @@
 "use client";
+import { SpinnerWrapper } from "@/components/SpinnerWrapper";
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldLabel,
+  FieldContent,
   FieldError,
   FieldGroup,
-  FieldContent,
+  FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { RotateCcw, Search } from "lucide-react";
 import { useForm } from "@tanstack/react-form";
+import { RotateCcw, Search } from "lucide-react";
+import React from "react";
 import { z } from "zod";
 import { zhCN } from "zod/locales";
-import React from "react";
 
 z.config(zhCN());
 
@@ -24,6 +25,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 type UserFilterFormProps = {
   onSubmit: (values: FormValues) => void;
+  isLoading?: boolean;
 };
 
 export const UserFilterForm = (props: UserFilterFormProps) => {
@@ -81,7 +83,9 @@ export const UserFilterForm = (props: UserFilterFormProps) => {
         </div>
         <Field orientation={"responsive"}>
           <Button type="submit" form={formId}>
-            <Search />
+            <SpinnerWrapper isLoading={props.isLoading}>
+              <Search />
+            </SpinnerWrapper>
             搜索
           </Button>
           <Button variant={"outline"} type="reset" form={formId}>

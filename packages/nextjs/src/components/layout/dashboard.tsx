@@ -1,7 +1,6 @@
+import { ModeToggle } from "@/components/theme";
 import React from "react";
 import { AppSidebar } from "../AppSidebar";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar";
-import { ModeToggle } from "@/components/theme";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -11,6 +10,7 @@ import {
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
 import { Separator } from "../ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar";
 
 export const DashboardLayout = (props: React.PropsWithChildren) => {
   return (
@@ -43,9 +43,8 @@ export const DashboardLayout = (props: React.PropsWithChildren) => {
             <div className="bg-muted/50 aspect-video rounded-xl" />
             <div className="bg-muted/50 aspect-video rounded-xl" />
           </div> */}
-          <div className="bg-muted/50 min-h-dvh flex-1 rounded-xl md:min-h-min">
-            {props.children}
-          </div>
+          {props.children}
+          {/* <div className="bg-muted/50 min-h-dvh flex-1 rounded-xl md:min-h-min"></div> */}
         </div>
       </SidebarInset>
     </SidebarProvider>
