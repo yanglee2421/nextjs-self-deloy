@@ -9,7 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { RefreshCcw } from "lucide-react";
+import { Plus, RefreshCcw } from "lucide-react";
+import Link from "next/link";
 import { CabinetTable } from "./CabinetTable";
 import { FilterForm } from "./FilterForm";
 import { TablePagination } from "./TablePagination";
@@ -36,8 +37,18 @@ export const CabinetPage = () => {
             </Button>
           </CardAction>
         </CardHeader>
+        <CardContent>
+          <Button asChild>
+            <Link href="/cabinets/new">
+              <Plus />
+              新增充电柜
+            </Link>
+          </Button>
+        </CardContent>
         <div>
-          <CabinetTable data={[]} total={20} />
+          <div className="w-full overflow-x-auto">
+            <CabinetTable data={[]} total={20} />
+          </div>
           <TablePagination
             pageIndex={0}
             pageSize={20}

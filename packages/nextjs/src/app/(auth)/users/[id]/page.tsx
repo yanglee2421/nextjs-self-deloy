@@ -1,3 +1,4 @@
+import { Card } from "@/components/ui/card";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
@@ -18,8 +19,12 @@ export default async function Page(props: PageProps<"/users/[id]">) {
   }
 
   return (
-    <div className="p-6">
-      <UserEditForm id={+id} defaultValues={user} />
+    <div>
+      <div className="mx-auto max-inline-2xl">
+        <Card>
+          <UserEditForm id={+id} defaultValues={user} />
+        </Card>
+      </div>
     </div>
   );
 }

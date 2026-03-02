@@ -1,19 +1,20 @@
 import {
-  uuid,
+  boolean,
+  decimal,
+  index,
+  integer,
   pgEnum,
   pgTable,
-  varchar,
-  integer,
-  decimal,
   timestamp,
-  boolean,
-  index,
+  uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 
 export type User = typeof userTable.$inferSelect;
 export type ChargingCabinet = typeof chargingCabinetTable.$inferSelect;
 export type ChargingSocket = typeof chargingSocketTable.$inferSelect;
 export type Session = typeof sessionTable.$inferSelect;
+export type UserFeedback = typeof userFeedbackTable.$inferSelect;
 
 export const socketTypeEnum = pgEnum("socket_type", [
   "fast",

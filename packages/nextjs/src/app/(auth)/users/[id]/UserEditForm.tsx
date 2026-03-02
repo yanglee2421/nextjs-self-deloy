@@ -1,6 +1,7 @@
 "use client";
 import { SpinnerWrapper } from "@/components/SpinnerWrapper";
 import { Button } from "@/components/ui/button";
+import { CardContent, CardFooter } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
@@ -52,6 +53,7 @@ type UserEditFormProps = {
 
 export const UserEditForm = (props: UserEditFormProps) => {
   const formId = React.useId();
+  const statusId = React.useId();
 
   const mutation = useMutation({
     mutationFn: async (value: FormValues) => {
@@ -84,150 +86,166 @@ export const UserEditForm = (props: UserEditFormProps) => {
   });
 
   return (
-    <form
-      id={formId}
-      onSubmit={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        form.handleSubmit();
-      }}
-      onReset={() => {
-        form.reset();
-      }}
-    >
-      <FieldSet>
-        <FieldLegend>编辑用户</FieldLegend>
-        <FieldDescription>编辑用户信息，更新后将立即生效。</FieldDescription>
-        <FieldGroup>
-          <form.Field name="phone">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+    <>
+      <CardContent>
+        <form
+          id={formId}
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+          onReset={() => {
+            form.reset();
+          }}
+        >
+          <FieldSet>
+            <FieldLegend>编辑用户</FieldLegend>
+            <FieldDescription>
+              编辑用户信息，更新后将立即生效。
+            </FieldDescription>
+            <FieldGroup>
+              <form.Field name="phone">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
 
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor="phone">手机号</FieldLabel>
-                  <Input
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    id="phone"
-                    autoComplete="off"
-                    placeholder="请输入手机号"
-                    aria-invalid={isInvalid}
-                  />
-                  <FieldDescription>请输入用户的手机号。</FieldDescription>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          </form.Field>
-          <form.Field name="balance">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel>手机号</FieldLabel>
+                      <Input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        autoComplete="off"
+                        placeholder="请输入手机号"
+                        aria-invalid={isInvalid}
+                      />
+                      <FieldDescription>请输入用户的手机号。</FieldDescription>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="balance">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
 
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor="balance">余额</FieldLabel>
-                  <Input
-                    value={field.state.value}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    id="balance"
-                    autoComplete="off"
-                    placeholder="请输入余额"
-                    aria-invalid={isInvalid}
-                  />
-                  <FieldDescription>
-                    余额将显示在发票和邮件中。
-                  </FieldDescription>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          </form.Field>
-          <form.Field name="nickname">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel>余额</FieldLabel>
+                      <Input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        autoComplete="off"
+                        placeholder="请输入余额"
+                        aria-invalid={isInvalid}
+                      />
+                      <FieldDescription>
+                        余额将显示在发票和邮件中。
+                      </FieldDescription>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="nickname">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
 
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor="nickname">昵称</FieldLabel>
-                  <Input
-                    value={field.state.value || ""}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    id="nickname"
-                    autoComplete="off"
-                    placeholder="请输入昵称"
-                    aria-invalid={isInvalid}
-                  />
-                  <FieldDescription>昵称用于在系统中显示。</FieldDescription>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          </form.Field>
-          <form.Field name="real_name">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel>昵称</FieldLabel>
+                      <Input
+                        value={field.state.value || ""}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        autoComplete="off"
+                        placeholder="请输入昵称"
+                        aria-invalid={isInvalid}
+                      />
+                      <FieldDescription>
+                        昵称用于在系统中显示。
+                      </FieldDescription>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="real_name">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
 
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor="real_name">真实姓名</FieldLabel>
-                  <Input
-                    value={field.state.value || ""}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    onBlur={field.handleBlur}
-                    id="real_name"
-                    autoComplete="off"
-                    placeholder="请输入真实姓名"
-                    aria-invalid={isInvalid}
-                  />
-                  <FieldDescription>
-                    实名认证需要使用真实姓名，确保用户身份的真实性。
-                  </FieldDescription>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          </form.Field>
-          <form.Field name="status">
-            {(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid;
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel>真实姓名</FieldLabel>
+                      <Input
+                        value={field.state.value || ""}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        autoComplete="off"
+                        placeholder="请输入真实姓名"
+                        aria-invalid={isInvalid}
+                      />
+                      <FieldDescription>
+                        实名认证需要使用真实姓名，确保用户身份的真实性。
+                      </FieldDescription>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="status">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
 
-              return (
-                <Field orientation="horizontal">
-                  <Switch
-                    checked={field.state.value}
-                    onCheckedChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    id="newsletter"
-                  />
-                  <FieldLabel htmlFor="newsletter">是否启用</FieldLabel>
-                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
-                </Field>
-              );
-            }}
-          </form.Field>
-          <Field orientation="horizontal">
-            <Button type="submit" form={formId}>
-              <SpinnerWrapper isLoading={mutation.isPending}>
-                <Save />
-              </SpinnerWrapper>
-              保存更改
-            </Button>
-            <Button variant="outline" type="reset" form={formId}>
-              <RotateCcw />
-              重置
-            </Button>
-          </Field>
-        </FieldGroup>
-      </FieldSet>
-    </form>
+                  return (
+                    <Field orientation="horizontal">
+                      <Switch
+                        checked={field.state.value}
+                        onCheckedChange={field.handleChange}
+                        onBlur={field.handleBlur}
+                        id={statusId}
+                      />
+                      <FieldLabel htmlFor={statusId}>是否启用</FieldLabel>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+            </FieldGroup>
+          </FieldSet>
+        </form>
+      </CardContent>
+      <CardFooter>
+        <div className="flex w-full flex-col flex-wrap items-stretch gap-3 sm:flex-row">
+          <Button type="submit" form={formId}>
+            <SpinnerWrapper isLoading={mutation.isPending}>
+              <Save />
+            </SpinnerWrapper>
+            保存更改
+          </Button>
+          <Button variant="outline" type="reset" form={formId}>
+            <RotateCcw />
+            重置
+          </Button>
+        </div>
+      </CardFooter>
+    </>
   );
 };

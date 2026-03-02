@@ -1,4 +1,5 @@
 "use client";
+import { DateCell } from "@/components/DateCell";
 import {
   Table,
   TableBody,
@@ -20,6 +21,42 @@ const columns = [
   columnHelper.accessor("id", {
     header: "ID",
   }),
+  columnHelper.accessor("cabinet_code", {
+    header: "充电柜编号",
+  }),
+  columnHelper.accessor("city", {
+    header: "所在城市",
+  }),
+  columnHelper.accessor("create_time", {
+    header: "创建时间",
+    cell: ({ getValue }) => {
+      return <DateCell date={new Date(getValue())} />;
+    },
+  }),
+  columnHelper.accessor("detail_address", {
+    header: "详细地址",
+  }),
+  columnHelper.accessor("district", {
+    header: "所在区县",
+  }),
+  columnHelper.accessor("latitude", {
+    header: "纬度",
+  }),
+  columnHelper.accessor("longitude", {
+    header: "经度",
+  }),
+  columnHelper.accessor("province", {
+    header: "所在省份",
+  }),
+  columnHelper.accessor("status", {
+    header: "状态",
+  }),
+  columnHelper.accessor("update_time", {
+    header: "更新时间",
+    cell: ({ getValue }) => {
+      return <DateCell date={new Date(getValue())} />;
+    },
+  }),
 ];
 
 type CabinetTableProps = {
@@ -37,6 +74,12 @@ export const CabinetTable = (props: CabinetTableProps) => {
     getCoreRowModel: getCoreRowModel(),
     columns,
     data: [],
+    getRowId: (row) => row.id.toString(),
+    initialState: {
+      columnVisibility: {
+        id: false,
+      },
+    },
   });
 
   const renderRows = () => {
