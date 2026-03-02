@@ -4,15 +4,13 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { getUsersAction } from "@/shared/server/action";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, RefreshCcw } from "lucide-react";
-import Link from "next/link";
+import { RefreshCcw } from "lucide-react";
 import React from "react";
 import { UserFilterForm } from "./UserFilterForm";
 import { UserTable } from "./UserTable";
@@ -33,58 +31,40 @@ export const UserPage = () => {
   const total = query.data?.total ?? 0;
 
   return (
-    <>
-      <Card>
-        <CardHeader>
-          <CardTitle>用户管理</CardTitle>
-          <CardDescription>管理系统中的用户信息</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <UserFilterForm
-            onSubmit={(values) => {
-              setPhone(values.phone);
+    <Card className="pb-0">
+      <CardHeader>
+        <CardTitle>用户管理</CardTitle>
+        <CardDescription>管理系统中的用户信息</CardDescription>
+        <CardAction>
+          <Button
+            disabled={query.isRefetching}
+            onClick={() => {
+              query.refetch();
             }}
-          />
-        </CardContent>
-      </Card>
-      <Card className="pb-0">
-        <CardHeader>
-          <CardTitle>用户管理</CardTitle>
-          <CardDescription>管理系统中的用户信息</CardDescription>
-          <CardAction>
-            <Button
-              disabled={query.isRefetching}
-              onClick={() => {
-                query.refetch();
-              }}
-              variant={"outline"}
-              size={"icon"}
-            >
-              <SpinnerWrapper isLoading={query.isRefetching}>
-                <RefreshCcw />
-              </SpinnerWrapper>
-            </Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <Button asChild>
-            <Link href="/users/new">
-              <Plus />
-              新增用户
-            </Link>
+            variant={"outline"}
+            size={"icon"}
+          >
+            <SpinnerWrapper isLoading={query.isRefetching}>
+              <RefreshCcw />
+            </SpinnerWrapper>
           </Button>
-        </CardContent>
-        <div className="w-full overflow-x-auto border-t">
-          <UserTable
-            data={users}
-            total={total}
-            pageIndex={pageIndex}
-            pageSize={pageSize}
-            onPageIndexChange={setPageIndex}
-            onPageSizeChange={setPageSize}
-          />
-        </div>
-      </Card>
-    </>
+        </CardAction>
+      </CardHeader>
+      <UserFilterForm
+        onSubmit={(values) => {
+          setPhone(values.phone);
+        }}
+      />
+      <div className="w-full overflow-x-auto border-t">
+        <UserTable
+          data={users}
+          total={total}
+          pageIndex={pageIndex}
+          pageSize={pageSize}
+          onPageIndexChange={setPageIndex}
+          onPageSizeChange={setPageSize}
+        />
+      </div>
+    </Card>
   );
 };

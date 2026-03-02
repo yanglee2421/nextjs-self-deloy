@@ -57,7 +57,7 @@ const columns = [
     cell: ({ getValue, row }) => {
       return (
         <Button variant={"link"} asChild className="p-0">
-          <Link href={`/users/${row.id}`}>#{getValue()}</Link>
+          <Link href={`/users/${row.id}`}>{getValue()}</Link>
         </Button>
       );
     },
