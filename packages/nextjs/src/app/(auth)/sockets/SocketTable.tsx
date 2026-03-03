@@ -18,18 +18,42 @@ import React from "react";
 
 const columnHelper = createColumnHelper<ChargingSocket>();
 const columns = [
-  columnHelper.accessor("cabinet_id", {}),
-  columnHelper.accessor("create_time", {}),
-  columnHelper.accessor("fault_note", {}),
-  columnHelper.accessor("id", {}),
-  columnHelper.accessor("last_used_time", {}),
-  columnHelper.accessor("rated_current", {}),
-  columnHelper.accessor("rated_power", {}),
-  columnHelper.accessor("rated_voltage", {}),
-  columnHelper.accessor("socket_code", {}),
-  columnHelper.accessor("socket_type", {}),
-  columnHelper.accessor("status", {}),
-  columnHelper.accessor("update_time", {}),
+  columnHelper.accessor("cabinet_id", {
+    header: "所属充电柜ID",
+  }),
+  columnHelper.accessor("create_time", {
+    header: "创建时间",
+  }),
+  columnHelper.accessor("fault_note", {
+    header: "故障备注",
+  }),
+  columnHelper.accessor("id", {
+    header: "ID",
+  }),
+  columnHelper.accessor("last_used_time", {
+    header: "上次使用时间",
+  }),
+  columnHelper.accessor("rated_current", {
+    header: "额定电流",
+  }),
+  columnHelper.accessor("rated_power", {
+    header: "额定功率",
+  }),
+  columnHelper.accessor("rated_voltage", {
+    header: "额定电压",
+  }),
+  columnHelper.accessor("socket_code", {
+    header: "充电接口编号",
+  }),
+  columnHelper.accessor("socket_type", {
+    header: "充电接口类型",
+  }),
+  columnHelper.accessor("status", {
+    header: "状态",
+  }),
+  columnHelper.accessor("update_time", {
+    header: "更新时间",
+  }),
 ];
 
 type SocketTableProps = {

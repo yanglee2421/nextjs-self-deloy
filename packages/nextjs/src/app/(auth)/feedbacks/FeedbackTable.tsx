@@ -18,15 +18,33 @@ import React from "react";
 
 const columnHelper = createColumnHelper<UserFeedback>();
 const columns = [
-  columnHelper.accessor("cabinet_id", {}),
-  columnHelper.accessor("content", {}),
-  columnHelper.accessor("create_time", {}),
-  columnHelper.accessor("id", {}),
-  columnHelper.accessor("order_id", {}),
-  columnHelper.accessor("reply_content", {}),
-  columnHelper.accessor("socket_id", {}),
-  columnHelper.accessor("status", {}),
-  columnHelper.accessor("user_id", {}),
+  columnHelper.accessor("cabinet_id", {
+    header: "充电柜ID",
+  }),
+  columnHelper.accessor("content", {
+    header: "反馈内容",
+  }),
+  columnHelper.accessor("create_time", {
+    header: "创建时间",
+  }),
+  columnHelper.accessor("id", {
+    header: "ID",
+  }),
+  columnHelper.accessor("order_id", {
+    header: "订单ID",
+  }),
+  columnHelper.accessor("reply_content", {
+    header: "回复内容",
+  }),
+  columnHelper.accessor("socket_id", {
+    header: "充电接口ID",
+  }),
+  columnHelper.accessor("status", {
+    header: "状态",
+  }),
+  columnHelper.accessor("user_id", {
+    header: "用户ID",
+  }),
 ];
 
 type FeedbackTableProps = {

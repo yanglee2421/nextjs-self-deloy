@@ -18,20 +18,42 @@ import {
 
 const columnHelper = createColumnHelper<ChargingOrder>();
 const columns = [
-  columnHelper.accessor("cabinet_id", {}),
-  columnHelper.accessor("create_time", {}),
-  columnHelper.accessor("end_time", {}),
+  columnHelper.accessor("cabinet_id", {
+    header: "充电柜ID",
+  }),
+  columnHelper.accessor("create_time", {
+    header: "创建时间",
+  }),
+  columnHelper.accessor("end_time", {
+    header: "结束时间",
+  }),
   columnHelper.accessor("id", {
     header: "ID",
   }),
-  columnHelper.accessor("order_status", {}),
-  columnHelper.accessor("paid_amount", {}),
-  columnHelper.accessor("payment_status", {}),
-  columnHelper.accessor("socket_id", {}),
-  columnHelper.accessor("start_time", {}),
-  columnHelper.accessor("total_amount", {}),
-  columnHelper.accessor("total_kwh", {}),
-  columnHelper.accessor("user_id", {}),
+  columnHelper.accessor("order_status", {
+    header: "订单状态",
+  }),
+  columnHelper.accessor("paid_amount", {
+    header: "已支付金额",
+  }),
+  columnHelper.accessor("payment_status", {
+    header: "支付状态",
+  }),
+  columnHelper.accessor("socket_id", {
+    header: "充电接口ID",
+  }),
+  columnHelper.accessor("start_time", {
+    header: "开始时间",
+  }),
+  columnHelper.accessor("total_amount", {
+    header: "总金额",
+  }),
+  columnHelper.accessor("total_kwh", {
+    header: "总电量",
+  }),
+  columnHelper.accessor("user_id", {
+    header: "用户ID",
+  }),
   columnHelper.accessor("update_time", {
     header: "更新时间",
     cell: ({ getValue }) => {

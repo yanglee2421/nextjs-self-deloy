@@ -18,14 +18,30 @@ import React from "react";
 
 const columnHelper = createColumnHelper<PaymentRecord>();
 const columns = [
-  columnHelper.accessor("create_time", {}),
-  columnHelper.accessor("id", {}),
-  columnHelper.accessor("order_id", {}),
-  columnHelper.accessor("payment_amount", {}),
-  columnHelper.accessor("payment_status", {}),
-  columnHelper.accessor("payment_type", {}),
-  columnHelper.accessor("transaction_id", {}),
-  columnHelper.accessor("user_id", {}),
+  columnHelper.accessor("create_time", {
+    header: "创建时间",
+  }),
+  columnHelper.accessor("id", {
+    header: "ID",
+  }),
+  columnHelper.accessor("order_id", {
+    header: "订单ID",
+  }),
+  columnHelper.accessor("payment_amount", {
+    header: "支付金额",
+  }),
+  columnHelper.accessor("payment_status", {
+    header: "支付状态",
+  }),
+  columnHelper.accessor("payment_type", {
+    header: "支付类型",
+  }),
+  columnHelper.accessor("transaction_id", {
+    header: "交易ID",
+  }),
+  columnHelper.accessor("user_id", {
+    header: "用户ID",
+  }),
 ];
 
 type PaymentRecordTableProps = {
