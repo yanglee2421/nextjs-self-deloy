@@ -58,9 +58,9 @@ export class CabinetService {
             ? sql.eq(schema.chargingCabinetTable.status, payload.status)
             : void 0,
           payload.cabinet_code
-            ? sql.eq(
+            ? sql.ilike(
                 schema.chargingCabinetTable.cabinet_code,
-                payload.cabinet_code,
+                `%${payload.cabinet_code}%`,
               )
             : void 0,
         ),
@@ -77,9 +77,9 @@ export class CabinetService {
             ? sql.eq(schema.chargingCabinetTable.status, payload.status)
             : void 0,
           payload.cabinet_code
-            ? sql.eq(
+            ? sql.ilike(
                 schema.chargingCabinetTable.cabinet_code,
-                payload.cabinet_code,
+                `%${payload.cabinet_code}%`,
               )
             : void 0,
         ),
