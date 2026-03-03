@@ -54,11 +54,11 @@ const data = {
       items: [
         {
           title: "插座列表",
-          url: "#",
+          url: "/sockets",
         },
         {
           title: "新增插座",
-          url: "#",
+          url: "/sockets/new",
         },
       ],
     },
@@ -68,17 +68,17 @@ const data = {
       items: [
         {
           title: "订单列表",
-          url: "#",
+          url: "/orders",
         },
       ],
     },
     {
-      title: "支付单据管理",
+      title: "支付管理",
       url: "#",
       items: [
         {
-          title: "支付单据列表",
-          url: "#",
+          title: "支付历史",
+          url: "/payment-records",
         },
       ],
     },

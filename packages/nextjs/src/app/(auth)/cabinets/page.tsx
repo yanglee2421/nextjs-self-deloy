@@ -1,5 +1,5 @@
-import { CabinetPage } from "./CabinetPage";
+import { CabinetList } from "./CabinetList";
 
 export default function Page() {
-  return <CabinetPage />;
+  return <CabinetList />;
 }

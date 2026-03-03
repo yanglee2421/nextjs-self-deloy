@@ -15,6 +15,8 @@ export type ChargingCabinet = typeof chargingCabinetTable.$inferSelect;
 export type ChargingSocket = typeof chargingSocketTable.$inferSelect;
 export type Session = typeof sessionTable.$inferSelect;
 export type UserFeedback = typeof userFeedbackTable.$inferSelect;
+export type ChargingOrder = typeof chargingOrderTable.$inferSelect;
+export type PaymentRecord = typeof paymentRecordTable.$inferSelect;
 
 export const socketTypeEnum = pgEnum("socket_type", [
   "fast",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { UserPage } from "./UserPage";
+import { UserList } from "./UserList";
 
 export const metadata: Metadata = {
   title: "用户管理 - 紫云充电",
@@ -7,9 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return (
-    <div className="space-y-4">
-      <UserPage />
-    </div>
-  );
+  return <UserList />;
 }
