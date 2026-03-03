@@ -138,7 +138,7 @@ export const CabinetList = () => {
           selector={(state) => [state.canSubmit, state.isSubmitting]}
         >
           {([canSubmit, isSubmitting]) => (
-            <Button type="submit" form={formId} disabled={canSubmit}>
+            <Button type="submit" form={formId} disabled={!canSubmit}>
               <SpinnerWrapper isLoading={isSubmitting}>
                 <Search />
               </SpinnerWrapper>

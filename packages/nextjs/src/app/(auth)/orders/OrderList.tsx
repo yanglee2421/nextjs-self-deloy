@@ -13,19 +13,36 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { usePagination } from "@/shared/client/usePagination";
-import { RefreshCcw } from "lucide-react";
+import { useForm } from "@tanstack/react-form";
+import { RefreshCcw, RotateCcw, Search } from "lucide-react";
+import React from "react";
 import { OrderTable } from "./OrderTable";
 
 export const OrderList = () => {
+  const formId = React.useId();
+
   const { pageIndex, pageSize, setPageIndex, setPageSize } = usePagination();
+
+  const form = useForm({});
 
   return (
     <Card className="pb-0">
       <CardHeader>
-        <CardTitle>充电柜列表</CardTitle>
+        <CardTitle>订单列表</CardTitle>
         <CardDescription>
-          这里展示了系统中的充电柜信息，可以进行查看和管理
+          这里展示了系统中的充电订单信息，可以进行查看和管理
         </CardDescription>
         <CardAction>
           <Button variant={"outline"} size={"icon"}>
@@ -37,10 +54,82 @@ export const OrderList = () => {
       </CardHeader>
       <CardContent>
         <form action="">
-          <TableFieldGrid></TableFieldGrid>
+          <TableFieldGrid>
+            <form.Field name="socket_code">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel>插座编号</FieldLabel>
+                    <Input
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      placeholder="搜索充电柜编号"
+                    />
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="status">
+              {(field) => {
+                const isInvalid =
+                  field.state.meta.isTouched && !field.state.meta.isValid;
+
+                return (
+                  <Field data-invalid={isInvalid}>
+                    <FieldLabel>插座状态</FieldLabel>
+                    <Select
+                      value={field.state.value}
+                      onValueChange={field.handleChange}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="插座状态" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectLabel>插座状态</SelectLabel>
+                          <SelectItem value="all">全部</SelectItem>
+                          <SelectItem value="available">可用</SelectItem>
+                          <SelectItem value="in_use">使用中</SelectItem>
+                          <SelectItem value="maintenance">维护中</SelectItem>
+                          <SelectItem value="fault">损坏</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    {isInvalid && (
+                      <FieldError errors={field.state.meta.errors} />
+                    )}
+                  </Field>
+                );
+              }}
+            </form.Field>
+          </TableFieldGrid>
         </form>
       </CardContent>
-      <TableButtonContainer></TableButtonContainer>
+      <TableButtonContainer>
+        <form.Subscribe
+          selector={(state) => [state.canSubmit, state.isSubmitting]}
+        >
+          {([canSubmit, isSubmitting]) => (
+            <Button type="submit" form={formId} disabled={!canSubmit}>
+              <SpinnerWrapper isLoading={isSubmitting}>
+                <Search />
+              </SpinnerWrapper>
+              搜索
+            </Button>
+          )}
+        </form.Subscribe>
+        <Button variant={"secondary"} type="reset" form={formId}>
+          <RotateCcw />
+          重置
+        </Button>
+      </TableButtonContainer>
       <TableContainer
         footer={
           <TablePagination

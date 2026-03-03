@@ -1,3 +1,5 @@
+import { PaymentRecordList } from "./PaymentRecordList";
+
 export default function Page() {
-  return <></>;
+  return <PaymentRecordList />;
 }
