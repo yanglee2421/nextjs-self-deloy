@@ -54,7 +54,7 @@ export const OrderTable = (props: CabinetTableProps) => {
   const table = useReactTable({
     getCoreRowModel: getCoreRowModel(),
     columns,
-    data: [],
+    data: props.data,
     getRowId: (row) => row.id.toString(),
     initialState: {
       columnVisibility: {

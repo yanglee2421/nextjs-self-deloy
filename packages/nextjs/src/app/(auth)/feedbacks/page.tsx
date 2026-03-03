@@ -1,3 +1,5 @@
+import { FeedbackList } from "./FeedbackList";
+
 export default function Page() {
-  return <></>;
+  return <FeedbackList />;
 }
