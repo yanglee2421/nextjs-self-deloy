@@ -1,47 +1,48 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { RouteHelper } from "@/shared/server";
+import { revalidatePath } from "next/cache";
 
-const { authHelper, sessionHelper, userHelper } = RouteHelper.instance;
+const { authService, cookieSessionService, userService, cabinetService } =
+  RouteHelper.instance;
 
 export const logoutAction = async () => {
-  await sessionHelper.verifySession();
-  await sessionHelper.closeSession();
+  await cookieSessionService.verifySession();
+  await cookieSessionService.closeSession();
   revalidatePath("/", "layout");
 };
 
 export const loginAction = async (phone: string, password: string) => {
-  const user = await authHelper.login(phone, password);
+  const user = await authService.login(phone, password);
 
-  await sessionHelper.openSession(user.id);
+  await cookieSessionService.openSession(user.id);
   revalidatePath("/", "layout");
 };
 
 export const signupAction = async (phone: string, password: string) => {
-  const [user] = await authHelper.register(phone, password);
+  const [user] = await authService.register(phone, password);
 
   if (!user) {
     throw new Error("Failed to create user");
   }
 
-  await sessionHelper.openSession(user.id);
+  await cookieSessionService.openSession(user.id);
   revalidatePath("/", "layout");
 };
 
 export const getUsersAction = async (
-  ...args: Parameters<typeof userHelper.getUsers>
+  ...args: Parameters<typeof userService.getUsers>
 ) => {
-  await sessionHelper.verifySession();
-  const result = await userHelper.getUsers(...args);
+  await cookieSessionService.verifySession();
+  const result = await userService.getUsers(...args);
 
   return result;
 };
 
 export const createUserAction = async (
-  ...args: Parameters<typeof userHelper.createUser>
+  ...args: Parameters<typeof userService.createUser>
 ) => {
-  await sessionHelper.verifySession();
-  const result = await userHelper.createUser(...args);
+  await cookieSessionService.verifySession();
+  const result = await userService.createUser(...args);
 
   revalidatePath("/(auth)/users", "layout");
 
@@ -49,8 +50,8 @@ export const createUserAction = async (
 };
 
 export const deleteUserAction = async (id: number) => {
-  await sessionHelper.verifySession();
-  const result = await userHelper.deleteUser(id);
+  await cookieSessionService.verifySession();
+  const result = await userService.deleteUser(id);
 
   revalidatePath("/(auth)/users", "layout");
 
@@ -58,12 +59,23 @@ export const deleteUserAction = async (id: number) => {
 };
 
 export const updateUserAction = async (
-  ...args: Parameters<typeof userHelper.updateUser>
+  ...args: Parameters<typeof userService.updateUser>
 ) => {
-  await sessionHelper.verifySession();
-  const result = await userHelper.updateUser(...args);
+  await cookieSessionService.verifySession();
+  const result = await userService.updateUser(...args);
 
   revalidatePath("/(auth)/users", "layout");
+
+  return result;
+};
+
+export const readCabinetList = async (
+  ...args: Parameters<typeof cabinetService.readList>
+) => {
+  await cookieSessionService.verifySession();
+  const result = await cabinetService.readList(...args);
+
+  revalidatePath("/(auth)/cabinets", "layout");
 
   return result;
 };

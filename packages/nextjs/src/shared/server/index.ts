@@ -1,14 +1,16 @@
-import { ErrorHelper } from "@/shared/error";
-import { AuthHelper } from "@/shared/server/auth";
-import { JWTHelper } from "@/shared/server/jwt";
+import { createDB, type DB } from "@/db";
+import { ErrorService } from "@/shared/error";
+import { AuthService } from "@/shared/server/auth";
+import { JWTService } from "@/shared/server/jwt";
 import {
   CookieSessionService,
-  JWTSessions,
-  SessionCookieHelper,
-  SessionDBHelper,
+  JWTSessionService,
+  SessionCookieService,
+  SessionDBService,
 } from "@/shared/server/session";
-import { Hash } from "./hash";
-import { UserHelper } from "./user";
+import { CabinetService } from "./cabinet";
+import { HashService } from "./hash";
+import { UserService } from "./user";
 
 type CallbackFn<TArgs extends unknown[], TReturn> = (...args: TArgs) => TReturn;
 
@@ -27,50 +29,87 @@ export class ServiceContainer {
     return authorizationHeader;
   }
 
-  authHelper: AuthHelper;
-  jwtHelper: JWTHelper;
-  errorHelper: ErrorHelper;
-  jwtSessions: JWTSessions;
-  sessionHelper: CookieSessionService;
+  // Database
+  db: DB;
+
+  // Session
+  jwtService: JWTService;
+  jwtSessionService: JWTSessionService;
   cookieSessionService: CookieSessionService;
-  userHelper: UserHelper;
+
+  // Others
+  authService: AuthService;
+  cabinetService: CabinetService;
+  errorService: ErrorService;
+  userService: UserService;
+
+  // Alias
+  /**
+   * @deprecated use authService instead
+   */
+  authHelper: AuthService;
+  errorHelper: ErrorService;
+  jwtHelper: JWTService;
+  jwtSessions: JWTSessionService;
+  sessionHelper: CookieSessionService;
+  userHelper: UserService;
 
   private constructor() {
-    const jwtHelper = new JWTHelper({
+    // Database
+    const connectionString =
+      "postgresql://postgres:test123456@localhost:5432/postgres";
+    const db = createDB(connectionString);
+
+    // Sessions
+    const SESSION_EXPIRE_TIME = 1000 * 60 * 60 * 24 * 7;
+    const SESSION_STABLE_TIME = 1000 * 60 * 60 * 24;
+    const sessionDBService = new SessionDBService(db);
+    const jwtService = new JWTService({
       accessTokenSecret:
         process.env.ACCESS_TOKEN_SECRET || "default_access_token_secret",
       refreshTokenSecret:
         process.env.REFRESH_TOKEN_SECRET || "default_refresh_token_secret",
     });
-    const hash = new Hash(10);
-    const userHelper = new UserHelper(hash);
-    const authHelper = new AuthHelper(hash);
-    const errorHelper = new ErrorHelper(jwtHelper);
-    const SESSION_EXPIRE_TIME = 1000 * 60 * 60 * 24 * 7;
-    const SESSION_STABLE_TIME = 1000 * 60 * 60 * 24;
-    const sessionDBHelper = new SessionDBHelper();
-    const sessionCookieHelper = new SessionCookieHelper("sessionId");
+    const sessionCookieService = new SessionCookieService("sessionId");
     const cookieSessionService = new CookieSessionService(
       // 7 days
       SESSION_EXPIRE_TIME,
       // 1 day
       SESSION_STABLE_TIME,
-      sessionDBHelper,
-      sessionCookieHelper,
+      sessionDBService,
+      sessionCookieService,
     );
-    const jwtSessions = new JWTSessions(
+    const jwtSessionService = new JWTSessionService(
       SESSION_EXPIRE_TIME,
-      sessionDBHelper,
-      jwtHelper,
+      sessionDBService,
+      jwtService,
     );
 
-    this.jwtHelper = jwtHelper;
-    this.authHelper = authHelper;
-    this.userHelper = userHelper;
-    this.jwtSessions = jwtSessions;
-    this.errorHelper = errorHelper;
-    this.sessionHelper = cookieSessionService;
+    // Other Services
+    const hash = new HashService(10);
+    const errorService = new ErrorService(jwtService);
+    const authService = new AuthService(hash, db);
+    const userService = new UserService(hash, db);
+    const cabinetService = new CabinetService(db);
+
+    this.db = db;
+
+    this.jwtService = jwtService;
+    this.jwtSessionService = jwtSessionService;
     this.cookieSessionService = cookieSessionService;
+
+    this.authService = authService;
+    this.cabinetService = cabinetService;
+    this.errorService = errorService;
+    this.userService = userService;
+
+    // Alias
+    this.authHelper = this.authService;
+    this.errorHelper = this.errorService;
+    this.jwtHelper = this.jwtService;
+    this.jwtSessions = this.jwtSessionService;
+    this.sessionHelper = this.cookieSessionService;
+    this.userHelper = this.userService;
   }
 
   createHandler<TRouteContext>(

@@ -1,4 +1,4 @@
-import { db } from "@/db";
+import { type DB } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
 import { cookies } from "next/headers";
@@ -8,27 +8,33 @@ import { JWTService } from "./jwt";
 import { NavigateService } from "./navigate";
 
 export class SessionDBService {
+  #db: DB;
+
+  constructor(db: DB) {
+    this.#db = db;
+  }
+
   create(userId: number, expiresAt: string) {
-    return db
+    return this.#db
       .insert(schema.sessionTable)
       .values({ user_id: userId, expires_at: expiresAt })
       .returning();
   }
   delete(sessionId: string) {
-    return db
+    return this.#db
       .delete(schema.sessionTable)
       .where(sql.eq(schema.sessionTable.id, sessionId))
       .returning();
   }
   update(sessionId: string, expiresAt: string) {
-    return db
+    return this.#db
       .update(schema.sessionTable)
       .set({ expires_at: expiresAt })
       .where(sql.eq(schema.sessionTable.id, sessionId))
       .returning();
   }
   read(sessionId: string) {
-    return db
+    return this.#db
       .select()
       .from(schema.sessionTable)
       .where(sql.eq(schema.sessionTable.id, sessionId))
@@ -36,7 +42,7 @@ export class SessionDBService {
   }
 
   clearExpired() {
-    return db
+    return this.#db
       .delete(schema.sessionTable)
       .where(sql.lt(schema.sessionTable.expires_at, new Date().toISOString()))
       .returning();

@@ -1,10 +1,13 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import * as schema from "./schema";
 import { relations } from "./relations";
+import * as schema from "./schema";
 
-const connectionString =
-  "postgresql://postgres:test123456@localhost:5432/postgres";
+export type DB = ReturnType<typeof createDB>;
 
-const pool = new Pool({ connectionString });
-export const db = drizzle({ client: pool, schema, relations });
+export const createDB = (connectionString: string) => {
+  const pool = new Pool({ connectionString });
+  const db = drizzle({ client: pool, schema, relations });
+
+  return db;
+};

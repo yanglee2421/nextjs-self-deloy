@@ -1,11 +1,12 @@
 import { Card } from "@/components/ui/card";
-import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { ServiceContainer } from "@/shared/server";
 import * as sql from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { UserEditForm } from "./UserEditForm";
 
 export default async function Page(props: PageProps<"/users/[id]">) {
+  const { db } = ServiceContainer.instance;
   const { id } = await props.params;
 
   const [user] = await db

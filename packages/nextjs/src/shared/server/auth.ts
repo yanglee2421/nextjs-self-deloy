@@ -1,17 +1,19 @@
-import * as sql from "drizzle-orm";
-import { db } from "@/db";
+import { type DB } from "@/db";
 import * as schema from "@/db/schema";
 import { Hash } from "@/shared/server/hash";
+import * as sql from "drizzle-orm";
 
 export class AuthService {
   #hash: Hash;
+  #db: DB;
 
-  constructor(hash: Hash) {
+  constructor(hash: Hash, db: DB) {
+    this.#db = db;
     this.#hash = hash;
   }
 
   async login(phone: string, password: string) {
-    const [user] = await db
+    const [user] = await this.#db
       .select()
       .from(schema.userTable)
       .where(sql.eq(schema.userTable.phone, phone))
@@ -38,7 +40,7 @@ export class AuthService {
   }
 
   async register(phone: string, password: string) {
-    const [existingUser] = await db
+    const [existingUser] = await this.#db
       .select({ id: schema.userTable.id, phone: schema.userTable.phone })
       .from(schema.userTable)
       .where(sql.eq(schema.userTable.phone, phone))
@@ -48,7 +50,7 @@ export class AuthService {
 
     const hashedPassword = await this.#hash.hashPassword(password);
 
-    const result = await db
+    const result = await this.#db
       .insert(schema.userTable)
       .values({
         phone,

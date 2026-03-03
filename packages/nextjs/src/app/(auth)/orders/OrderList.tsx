@@ -28,14 +28,23 @@ import { usePagination } from "@/shared/client/usePagination";
 import { useForm } from "@tanstack/react-form";
 import { RefreshCcw, RotateCcw, Search } from "lucide-react";
 import React from "react";
+import { z } from "zod";
 import { OrderTable } from "./OrderTable";
+
+const formSchema = z.object({});
 
 export const OrderList = () => {
   const formId = React.useId();
 
   const { pageIndex, pageSize, setPageIndex, setPageSize } = usePagination();
 
-  const form = useForm({});
+  const form = useForm({
+    defaultValues: {},
+    validators: {
+      onChange: formSchema,
+    },
+    onSubmit: async () => {},
+  });
 
   return (
     <Card className="pb-0">

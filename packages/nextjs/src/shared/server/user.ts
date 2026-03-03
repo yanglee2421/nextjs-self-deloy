@@ -1,4 +1,4 @@
-import { db } from "@/db";
+import { type DB } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
 import { Hash } from "./hash";
@@ -26,15 +26,17 @@ type UpdateUserParams = {
 
 export class UserService {
   #hash: Hash;
+  #db: DB;
 
-  constructor(hash: Hash) {
+  constructor(hash: Hash, db: DB) {
+    this.#db = db;
     this.#hash = hash;
   }
 
   async getUsers(params: GetUsersParams) {
     const { pageIndex, pageSize, phone } = params;
 
-    const rows = await db
+    const rows = await this.#db
       .select({
         id: schema.userTable.id,
         phone: schema.userTable.phone,
@@ -54,7 +56,7 @@ export class UserService {
       .offset(pageIndex * pageSize)
       .limit(pageSize);
 
-    const records = await db
+    const records = await this.#db
       .select({ count: sql.count() })
       .from(schema.userTable)
       .where(
@@ -70,7 +72,7 @@ export class UserService {
   }
 
   async getUserById(id: number) {
-    const [user] = await db
+    const [user] = await this.#db
       .select({
         id: schema.userTable.id,
         phone: schema.userTable.phone,
@@ -93,7 +95,7 @@ export class UserService {
   }
 
   async createUser(params: CreateUserParams) {
-    const [existingUser] = await db
+    const [existingUser] = await this.#db
       .select({ id: schema.userTable.id })
       .from(schema.userTable)
       .where(sql.eq(schema.userTable.phone, params.phone))
@@ -109,7 +111,7 @@ export class UserService {
       password = await this.#hash.hashPassword(params.password);
     }
 
-    const rows = await db
+    const rows = await this.#db
       .insert(schema.userTable)
       .values({
         phone: params.phone,
@@ -133,7 +135,7 @@ export class UserService {
   }
 
   async deleteUser(id: number) {
-    const rows = await db
+    const rows = await this.#db
       .delete(schema.userTable)
       .where(sql.eq(schema.userTable.id, id))
       .returning({
@@ -151,7 +153,7 @@ export class UserService {
   }
 
   async updateUser(id: number, params: UpdateUserParams) {
-    const rows = await db
+    const rows = await this.#db
       .update(schema.userTable)
       .set({
         phone: params.phone,

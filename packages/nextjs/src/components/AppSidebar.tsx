@@ -87,8 +87,12 @@ const data = {
       url: "#",
       items: [
         {
-          title: "用户反馈列表",
+          title: "反馈列表",
           url: "/feedbacks",
+        },
+        {
+          title: "新增反馈",
+          url: "/feedbacks/new",
         },
       ],
     },

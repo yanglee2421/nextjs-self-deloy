@@ -26,6 +26,14 @@ const Segment = ({ segment }: SegmentProps) => {
       return "充电柜列表";
     case "new":
       return "新增";
+    case "feedbacks":
+      return "用户反馈";
+    case "payment-records":
+      return "支付历史";
+    case "orders":
+      return "订单列表";
+    case "sockets":
+      return "插座列表";
     default:
       return segment;
   }
