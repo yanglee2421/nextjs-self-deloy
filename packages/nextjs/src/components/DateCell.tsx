@@ -9,8 +9,11 @@ export const DateCell = ({ date }: DateCellProps) => {
     <HoverCard>
       <HoverCardTrigger>{date.toLocaleDateString()}</HoverCardTrigger>
       <HoverCardContent>
-        {date.toLocaleString("zh-CN", {
+        {date.toLocaleDateString("zh-CN", {
           dateStyle: "full",
+        })}
+        <br />
+        {date.toLocaleTimeString("zh-CN", {
           timeStyle: "medium",
         })}
       </HoverCardContent>

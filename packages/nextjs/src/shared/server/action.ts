@@ -8,6 +8,8 @@ const {
   userService,
   cabinetService,
   socketService,
+  orderService,
+  websocketService,
 } = RouteHelper.instance;
 
 export const logoutAction = async () => {
@@ -103,4 +105,20 @@ export const deleteSocketAction = async (id: number) => {
   revalidatePath("/(auth)/cabinets", "layout");
 
   return result;
+};
+
+export const readOrderList = async (
+  ...args: Parameters<typeof orderService.readList>
+) => {
+  await cookieSessionService.verifySession();
+  const result = await orderService.readList(...args);
+
+  revalidatePath("/(auth)/orders", "layout");
+
+  return result;
+};
+
+export const socketTestAction = async (message: string) => {
+  await cookieSessionService.verifySession();
+  websocketService.sendMessage(message);
 };

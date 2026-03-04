@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { ChargingSocket } from "@/db/schema";
+import type { Socket } from "@/db/schema";
 import { deleteSocketAction } from "@/shared/server/action";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -23,7 +23,7 @@ import { Trash } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
 
-const columnHelper = createColumnHelper<ChargingSocket>();
+const columnHelper = createColumnHelper<Socket>();
 const columns = [
   columnHelper.accessor("cabinet_id", {
     header: "所属充电柜ID",
@@ -117,7 +117,7 @@ const DeleteCell = (props: DeleteCellProps) => {
 };
 
 type SocketTableProps = {
-  data: ChargingSocket[];
+  data: Socket[];
   total: number;
   isPending?: boolean;
   isError?: boolean;

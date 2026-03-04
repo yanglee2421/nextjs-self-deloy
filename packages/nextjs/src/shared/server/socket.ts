@@ -21,31 +21,28 @@ export class SocketService {
   read(id: number) {
     return this.#db
       .select()
-      .from(schema.chargingSocketTable)
-      .where(sql.eq(schema.chargingSocketTable.id, id))
+      .from(schema.socketTable)
+      .where(sql.eq(schema.socketTable.id, id))
       .limit(1);
   }
   update(id: number) {}
   delete(id: number) {
     return this.#db
-      .delete(schema.chargingSocketTable)
-      .where(sql.eq(schema.chargingSocketTable.id, id))
+      .delete(schema.socketTable)
+      .where(sql.eq(schema.socketTable.id, id))
       .returning();
   }
   async readList(payload: ReadListPayload) {
     const rows = await this.#db
       .select()
-      .from(schema.chargingSocketTable)
+      .from(schema.socketTable)
       .where(
         sql.and(
-          sql.eq(schema.chargingSocketTable.cabinet_id, payload.cabinetId),
+          sql.eq(schema.socketTable.cabinet_id, payload.cabinetId),
           payload.status
-            ? sql.eq(schema.chargingSocketTable.status, payload.status)
+            ? sql.eq(schema.socketTable.status, payload.status)
             : void 0,
-          sql.ilike(
-            schema.chargingSocketTable.socket_code,
-            `%${payload.socketCode}%`,
-          ),
+          sql.ilike(schema.socketTable.socket_code, `%${payload.socketCode}%`),
         ),
       )
       .offset(payload.pageIndex * payload.pageSize)
@@ -53,17 +50,14 @@ export class SocketService {
 
     const [{ total }] = await this.#db
       .select({ total: sql.count() })
-      .from(schema.chargingSocketTable)
+      .from(schema.socketTable)
       .where(
         sql.and(
-          sql.eq(schema.chargingSocketTable.cabinet_id, payload.cabinetId),
+          sql.eq(schema.socketTable.cabinet_id, payload.cabinetId),
           payload.status
-            ? sql.eq(schema.chargingSocketTable.status, payload.status)
+            ? sql.eq(schema.socketTable.status, payload.status)
             : void 0,
-          sql.ilike(
-            schema.chargingSocketTable.socket_code,
-            `%${payload.socketCode}%`,
-          ),
+          sql.ilike(schema.socketTable.socket_code, `%${payload.socketCode}%`),
         ),
       )
       .limit(1);

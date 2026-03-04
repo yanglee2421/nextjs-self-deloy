@@ -1,4 +1,5 @@
 "use client";
+import { DateRangePicker } from "@/components/DateRangePicker";
 import { SpinnerWrapper } from "@/components/SpinnerWrapper";
 import { TableButtonContainer } from "@/components/TableButtonContainer";
 import { TableContainer } from "@/components/TableContainer";
@@ -25,26 +26,112 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { usePagination } from "@/shared/client/usePagination";
-import { useForm } from "@tanstack/react-form";
+import { readOrderList } from "@/shared/server/action";
+import { useField, useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
 import { RefreshCcw, RotateCcw, Search } from "lucide-react";
 import React from "react";
 import { z } from "zod";
 import { OrderTable } from "./OrderTable";
 
-const formSchema = z.object({});
+const calculateOrderStatus = (status: string) => {
+  switch (status) {
+    case "pending":
+    case "in_progress":
+    case "completed":
+    case "cancelled":
+      return status;
+    default:
+      return "";
+  }
+};
+
+const calculatePayload = ({
+  pageIndex,
+  pageSize,
+  startDate,
+  endDate,
+  orderStatus,
+}: {
+  pageIndex: number;
+  pageSize: number;
+  startDate: Date | null;
+  endDate: Date | null;
+  orderStatus: string;
+  orderSn: string;
+}): Parameters<typeof readOrderList> => {
+  return [
+    {
+      pageIndex,
+      pageSize,
+      startDate: startDate ? startDate.toISOString() : undefined,
+      endDate: endDate ? endDate.toISOString() : undefined,
+      orderStatus: calculateOrderStatus(orderStatus),
+    },
+  ];
+};
+
+const formSchema = z.object({
+  startDate: z.date().nullable(),
+  endDate: z.date().nullable(),
+  orderStatus: z.string(),
+  orderSn: z.string(),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export const OrderList = () => {
+  const [startDate, setStartDate] = React.useState<Date | null>(null);
+  const [endDate, setEndDate] = React.useState<Date | null>(null);
+  const [orderStatus, setOrderStatus] = React.useState("");
+  const [orderSn, setOrderSn] = React.useState("");
+
   const formId = React.useId();
 
   const { pageIndex, pageSize, setPageIndex, setPageSize } = usePagination();
 
   const form = useForm({
-    defaultValues: {},
+    defaultValues: {
+      startDate: null,
+      endDate: null,
+      orderStatus: "",
+      orderSn: "",
+    } as FormValues,
     validators: {
       onChange: formSchema,
     },
-    onSubmit: async () => {},
+    onSubmit: async ({ value }) => {
+      setPageIndex(0);
+      setStartDate(value.startDate);
+      setEndDate(value.endDate);
+      setOrderStatus(value.orderStatus);
+      setOrderSn(value.orderSn);
+    },
   });
+
+  const payload = calculatePayload({
+    pageIndex,
+    pageSize,
+    startDate,
+    endDate,
+    orderStatus,
+    orderSn,
+  });
+
+  const query = useQuery({
+    queryKey: ["orders", payload],
+    queryFn: async () => {
+      return readOrderList(...payload);
+    },
+  });
+
+  const endDateField = useField({
+    form,
+    name: "endDate",
+  });
+
+  const rows = query.data?.rows || [];
+  const total = query.data?.total || 0;
 
   return (
     <Card className="pb-0">
@@ -62,21 +149,32 @@ export const OrderList = () => {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <form action="">
+        <form
+          id={formId}
+          onSubmit={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            form.handleSubmit();
+          }}
+          onReset={() => {
+            form.reset();
+          }}
+          noValidate
+        >
           <TableFieldGrid>
-            <form.Field name="socket_code">
+            <form.Field name="orderSn">
               {(field) => {
                 const isInvalid =
                   field.state.meta.isTouched && !field.state.meta.isValid;
 
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel>插座编号</FieldLabel>
+                    <FieldLabel>订单号</FieldLabel>
                     <Input
                       value={field.state.value}
                       onChange={(e) => field.handleChange(e.target.value)}
                       onBlur={field.handleBlur}
-                      placeholder="搜索充电柜编号"
+                      placeholder="搜索订单号"
                     />
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
@@ -85,35 +183,57 @@ export const OrderList = () => {
                 );
               }}
             </form.Field>
-            <form.Field name="status">
+            <form.Field name="orderStatus">
               {(field) => {
                 const isInvalid =
                   field.state.meta.isTouched && !field.state.meta.isValid;
 
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel>插座状态</FieldLabel>
+                    <FieldLabel>订单状态</FieldLabel>
                     <Select
-                      value={field.state.value}
+                      value={field.state.value || "all"}
                       onValueChange={field.handleChange}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="插座状态" />
+                        <SelectValue placeholder="订单状态" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          <SelectLabel>插座状态</SelectLabel>
+                          <SelectLabel>订单状态</SelectLabel>
                           <SelectItem value="all">全部</SelectItem>
-                          <SelectItem value="available">可用</SelectItem>
-                          <SelectItem value="in_use">使用中</SelectItem>
-                          <SelectItem value="maintenance">维护中</SelectItem>
-                          <SelectItem value="fault">损坏</SelectItem>
+                          <SelectItem value="pending">待处理</SelectItem>
+                          <SelectItem value="in_progress">进行中</SelectItem>
+                          <SelectItem value="completed">已完成</SelectItem>
+                          <SelectItem value="cancelled">已取消</SelectItem>
                         </SelectGroup>
                       </SelectContent>
                     </Select>
                     {isInvalid && (
                       <FieldError errors={field.state.meta.errors} />
                     )}
+                  </Field>
+                );
+              }}
+            </form.Field>
+            <form.Field name="startDate">
+              {(field) => {
+                return (
+                  <Field>
+                    <FieldLabel>开始时间</FieldLabel>
+                    <DateRangePicker
+                      value={{
+                        from: field.state.value || void 0,
+                        to: endDateField.state.value || void 0,
+                      }}
+                      onValueChange={(value) => {
+                        console.log("onValueChange");
+
+                        field.handleChange(value?.from || null);
+                        endDateField.handleChange(value?.to || null);
+                      }}
+                    />
+                    <FieldError />
                   </Field>
                 );
               }}
@@ -146,11 +266,11 @@ export const OrderList = () => {
             pageSize={pageSize}
             onPageIndexChange={setPageIndex}
             onPageSizeChange={setPageSize}
-            total={0}
+            total={total}
           />
         }
       >
-        <OrderTable data={[]} total={0} />
+        <OrderTable data={rows} total={total} />
       </TableContainer>
     </Card>
   );

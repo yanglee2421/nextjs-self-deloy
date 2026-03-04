@@ -1,7 +1,7 @@
-import url from "node:url";
-import path from "node:path";
-import http from "node:http";
 import next from "next";
+import http from "node:http";
+import path from "node:path";
+import url from "node:url";
 
 const main = async () => {
   const __dirname = path.dirname(url.fileURLToPath(import.meta.url));

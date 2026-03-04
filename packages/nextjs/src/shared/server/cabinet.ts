@@ -22,7 +22,7 @@ export class CabinetService {
 
   create(payload: CreateCabinetPayload) {
     return this.#db
-      .insert(schema.chargingCabinetTable)
+      .insert(schema.cabinetTable)
       .values({
         cabinet_code: payload.cabinet_code,
       })
@@ -31,35 +31,35 @@ export class CabinetService {
   read(id: number) {
     return this.#db
       .select()
-      .from(schema.chargingCabinetTable)
-      .where(sql.eq(schema.chargingCabinetTable.id, id))
+      .from(schema.cabinetTable)
+      .where(sql.eq(schema.cabinetTable.id, id))
       .limit(1);
   }
   update(id: number) {
     return this.#db
-      .update(schema.chargingCabinetTable)
+      .update(schema.cabinetTable)
       .set({})
-      .where(sql.eq(schema.chargingCabinetTable.id, id))
+      .where(sql.eq(schema.cabinetTable.id, id))
       .returning();
   }
   delete(id: number) {
     return this.#db
-      .delete(schema.chargingCabinetTable)
-      .where(sql.eq(schema.chargingCabinetTable.id, id))
+      .delete(schema.cabinetTable)
+      .where(sql.eq(schema.cabinetTable.id, id))
       .returning();
   }
   async readList(payload: ReadListPayload) {
     const rows = await this.#db
       .select()
-      .from(schema.chargingCabinetTable)
+      .from(schema.cabinetTable)
       .where(
         sql.and(
           payload.status
-            ? sql.eq(schema.chargingCabinetTable.status, payload.status)
+            ? sql.eq(schema.cabinetTable.status, payload.status)
             : void 0,
           payload.cabinet_code
             ? sql.ilike(
-                schema.chargingCabinetTable.cabinet_code,
+                schema.cabinetTable.cabinet_code,
                 `%${payload.cabinet_code}%`,
               )
             : void 0,
@@ -70,15 +70,15 @@ export class CabinetService {
 
     const [{ total }] = await this.#db
       .select({ total: sql.count() })
-      .from(schema.chargingCabinetTable)
+      .from(schema.cabinetTable)
       .where(
         sql.and(
           payload.status
-            ? sql.eq(schema.chargingCabinetTable.status, payload.status)
+            ? sql.eq(schema.cabinetTable.status, payload.status)
             : void 0,
           payload.cabinet_code
             ? sql.ilike(
-                schema.chargingCabinetTable.cabinet_code,
+                schema.cabinetTable.cabinet_code,
                 `%${payload.cabinet_code}%`,
               )
             : void 0,

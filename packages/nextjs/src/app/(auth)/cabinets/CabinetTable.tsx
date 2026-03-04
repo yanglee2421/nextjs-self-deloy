@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { type ChargingCabinet } from "@/db/schema";
+import { type Cabinet } from "@/db/schema";
 import {
   createColumnHelper,
   flexRender,
@@ -18,7 +18,7 @@ import {
 } from "@tanstack/react-table";
 import Link from "next/link";
 
-const columnHelper = createColumnHelper<ChargingCabinet>();
+const columnHelper = createColumnHelper<Cabinet>();
 const columns = [
   columnHelper.accessor("id", {
     header: "ID",
@@ -69,7 +69,7 @@ const columns = [
 ];
 
 type CabinetTableProps = {
-  data: ChargingCabinet[];
+  data: Cabinet[];
   total: number;
   isPending?: boolean;
   isError?: boolean;

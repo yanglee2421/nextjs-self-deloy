@@ -10,8 +10,10 @@ import {
 } from "@/shared/server/session";
 import { CabinetService } from "./cabinet";
 import { HashService } from "./hash";
+import { OrderService } from "./order";
 import { SocketService } from "./socket";
 import { UserService } from "./user";
+import { WebsocketService } from "./websocket";
 
 type CallbackFn<TArgs extends unknown[], TReturn> = (...args: TArgs) => TReturn;
 
@@ -39,21 +41,37 @@ export class ServiceContainer {
   cookieSessionService: CookieSessionService;
 
   // Others
+  errorService: ErrorService;
   authService: AuthService;
   cabinetService: CabinetService;
-  errorService: ErrorService;
   socketService: SocketService;
   userService: UserService;
-
+  orderService: OrderService;
+  websocketService: WebsocketService;
   // Alias
   /**
    * @deprecated use authService instead
    */
   authHelper: AuthService;
+  /**
+   * @deprecated use errorService instead
+   */
   errorHelper: ErrorService;
+  /**
+   * @deprecated use jwtService instead
+   */
   jwtHelper: JWTService;
+  /**
+   * @deprecated use jwtSessionService instead
+   */
   jwtSessions: JWTSessionService;
+  /**
+   * @deprecated use cookieSessionService instead
+   */
   sessionHelper: CookieSessionService;
+  /**
+   * @deprecated use userService instead
+   */
   userHelper: UserService;
 
   private constructor() {
@@ -94,6 +112,8 @@ export class ServiceContainer {
     const userService = new UserService(hash, db);
     const cabinetService = new CabinetService(db);
     const socketService = new SocketService(db);
+    const orderService = new OrderService(db);
+    const websocketService = new WebsocketService();
 
     this.db = db;
 
@@ -106,6 +126,8 @@ export class ServiceContainer {
     this.errorService = errorService;
     this.userService = userService;
     this.socketService = socketService;
+    this.orderService = orderService;
+    this.websocketService = websocketService;
 
     // Alias
     this.authHelper = this.authService;

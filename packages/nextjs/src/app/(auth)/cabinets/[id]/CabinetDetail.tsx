@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ChargingCabinet } from "@/db/schema";
+import { Cabinet } from "@/db/schema";
 import { Edit } from "lucide-react";
 import Link from "next/link";
 import { SocketList } from "./SocketList";
@@ -30,7 +30,7 @@ const formatDateTime = (iso: string) => {
 };
 
 type CabinetDetailProps = {
-  data: ChargingCabinet;
+  data: Cabinet;
 };
 
 export const CabinetDetail = (props: CabinetDetailProps) => {

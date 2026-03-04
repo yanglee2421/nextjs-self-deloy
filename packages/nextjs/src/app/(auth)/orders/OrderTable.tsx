@@ -8,28 +8,44 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { type ChargingOrder } from "@/db/schema";
+import { type Order } from "@/db/schema";
 import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import React from "react";
 
-const columnHelper = createColumnHelper<ChargingOrder>();
+const columnHelper = createColumnHelper<Order>();
 const columns = [
+  columnHelper.accessor("id", {
+    header: "ID",
+  }),
   columnHelper.accessor("cabinet_id", {
     header: "充电柜ID",
   }),
   columnHelper.accessor("create_time", {
     header: "创建时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+
+      if (!value) return null;
+
+      return <DateCell date={new Date(value)} />;
+    },
   }),
   columnHelper.accessor("end_time", {
     header: "结束时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+
+      if (!value) return null;
+
+      return <DateCell date={new Date(value)} />;
+    },
   }),
-  columnHelper.accessor("id", {
-    header: "ID",
-  }),
+
   columnHelper.accessor("order_status", {
     header: "订单状态",
   }),
@@ -44,6 +60,13 @@ const columns = [
   }),
   columnHelper.accessor("start_time", {
     header: "开始时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+
+      if (!value) return null;
+
+      return <DateCell date={new Date(value)} />;
+    },
   }),
   columnHelper.accessor("total_amount", {
     header: "总金额",
@@ -63,7 +86,7 @@ const columns = [
 ];
 
 type CabinetTableProps = {
-  data: ChargingOrder[];
+  data: Order[];
   total: number;
   isPending?: boolean;
   isError?: boolean;
@@ -73,14 +96,16 @@ type CabinetTableProps = {
 export const OrderTable = (props: CabinetTableProps) => {
   "use no memo";
 
+  const data = React.useMemo(() => props.data || [], [props.data]);
+
   const table = useReactTable({
     getCoreRowModel: getCoreRowModel(),
     columns,
-    data: props.data,
+    data,
     getRowId: (row) => row.id.toString(),
     initialState: {
       columnVisibility: {
-        id: false,
+        id: true,
       },
     },
   });
