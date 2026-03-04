@@ -1,5 +1,6 @@
 "use client";
 import { DateCell } from "@/components/DateCell";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -15,6 +16,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import Link from "next/link";
 
 const columnHelper = createColumnHelper<ChargingCabinet>();
 const columns = [
@@ -23,6 +25,13 @@ const columns = [
   }),
   columnHelper.accessor("cabinet_code", {
     header: "充电柜编号",
+    cell: ({ getValue, row }) => {
+      return (
+        <Button asChild variant={"link"}>
+          <Link href={`/cabinets/${row.id}`}>{getValue()}</Link>
+        </Button>
+      );
+    },
   }),
   columnHelper.accessor("city", {
     header: "所在城市",

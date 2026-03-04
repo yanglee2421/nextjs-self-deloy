@@ -48,20 +48,20 @@ const data = {
         },
       ],
     },
-    {
-      title: "插座管理",
-      url: "#",
-      items: [
-        {
-          title: "插座列表",
-          url: "/sockets",
-        },
-        {
-          title: "新增插座",
-          url: "/sockets/new",
-        },
-      ],
-    },
+    // {
+    //   title: "插座管理",
+    //   url: "#",
+    //   items: [
+    //     {
+    //       title: "插座列表",
+    //       url: "/sockets",
+    //     },
+    //     {
+    //       title: "新增插座",
+    //       url: "/sockets/new",
+    //     },
+    //   ],
+    // },
     {
       title: "订单管理",
       url: "#",

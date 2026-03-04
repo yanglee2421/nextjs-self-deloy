@@ -20,12 +20,14 @@ type SegmentProps = {
 
 const Segment = ({ segment }: SegmentProps) => {
   switch (segment) {
+    case "new":
+      return "新增";
+    case "edit":
+      return "编辑";
     case "users":
       return "用户列表";
     case "cabinets":
       return "充电柜列表";
-    case "new":
-      return "新增";
     case "feedbacks":
       return "用户反馈";
     case "payment-records":

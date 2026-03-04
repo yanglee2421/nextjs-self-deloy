@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 export class NavigateService {
   static navigateToLogin(): never {
@@ -6,6 +6,9 @@ export class NavigateService {
   }
   static navigateToHome(): never {
     throw redirect("/");
+  }
+  static notFound(): never {
+    throw notFound();
   }
 }
 

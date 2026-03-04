@@ -10,6 +10,7 @@ import {
 } from "@/shared/server/session";
 import { CabinetService } from "./cabinet";
 import { HashService } from "./hash";
+import { SocketService } from "./socket";
 import { UserService } from "./user";
 
 type CallbackFn<TArgs extends unknown[], TReturn> = (...args: TArgs) => TReturn;
@@ -41,6 +42,7 @@ export class ServiceContainer {
   authService: AuthService;
   cabinetService: CabinetService;
   errorService: ErrorService;
+  socketService: SocketService;
   userService: UserService;
 
   // Alias
@@ -91,6 +93,7 @@ export class ServiceContainer {
     const authService = new AuthService(hash, db);
     const userService = new UserService(hash, db);
     const cabinetService = new CabinetService(db);
+    const socketService = new SocketService(db);
 
     this.db = db;
 
@@ -102,6 +105,7 @@ export class ServiceContainer {
     this.cabinetService = cabinetService;
     this.errorService = errorService;
     this.userService = userService;
+    this.socketService = socketService;
 
     // Alias
     this.authHelper = this.authService;

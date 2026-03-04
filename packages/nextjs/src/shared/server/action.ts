@@ -2,8 +2,13 @@
 import { RouteHelper } from "@/shared/server";
 import { revalidatePath } from "next/cache";
 
-const { authService, cookieSessionService, userService, cabinetService } =
-  RouteHelper.instance;
+const {
+  authService,
+  cookieSessionService,
+  userService,
+  cabinetService,
+  socketService,
+} = RouteHelper.instance;
 
 export const logoutAction = async () => {
   await cookieSessionService.verifySession();
@@ -74,6 +79,26 @@ export const readCabinetList = async (
 ) => {
   await cookieSessionService.verifySession();
   const result = await cabinetService.readList(...args);
+
+  revalidatePath("/(auth)/cabinets", "layout");
+
+  return result;
+};
+
+export const readSocketList = async (
+  ...args: Parameters<typeof socketService.readList>
+) => {
+  await cookieSessionService.verifySession();
+  const result = await socketService.readList(...args);
+
+  revalidatePath("/(auth)/cabinets", "layout");
+
+  return result;
+};
+
+export const deleteSocketAction = async (id: number) => {
+  await cookieSessionService.verifySession();
+  const result = await socketService.delete(id);
 
   revalidatePath("/(auth)/cabinets", "layout");
 

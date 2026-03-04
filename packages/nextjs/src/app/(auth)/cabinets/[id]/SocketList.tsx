@@ -25,7 +25,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { usePagination } from "@/shared/client/usePagination";
+import { readSocketList } from "@/shared/server/action";
 import { useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
 import { Plus, RefreshCcw, RotateCcw, Search } from "lucide-react";
 import Link from "next/link";
 import React from "react";
@@ -33,43 +35,115 @@ import z from "zod";
 import { SocketTable } from "./SocketTable";
 
 const formSchema = z.object({
-  cabinet_id: z.number(),
   socket_code: z.string(),
-  status: z.enum(["all", "available", "maintenance", "fault", "in_use"]),
+  status: z.enum(["", "available", "maintenance", "fault", "in_use"]),
 });
 
-export const SocketList = () => {
+const calculateStatus = (value: string) => {
+  switch (value) {
+    case "available":
+    case "in_use":
+    case "fault":
+    case "maintenance":
+      return value;
+    default:
+      return "";
+  }
+};
+
+const calculatePayload = (values: {
+  status: string;
+  socketCode: string;
+  cabinetId: number;
+  pageIndex: number;
+  pageSize: number;
+}) => {
+  return [
+    {
+      pageIndex: values.pageIndex,
+      pageSize: values.pageSize,
+      cabinetId: values.cabinetId,
+      socketCode: values.socketCode,
+      status: calculateStatus(values.status),
+    },
+  ] satisfies Parameters<typeof readSocketList>;
+};
+
+type SocketListProps = {
+  cabinetId: number;
+};
+
+export const SocketList = (props: SocketListProps) => {
+  const [socketCode, setSocketCode] = React.useState("");
+  const [status, setStatus] = React.useState("");
+
   const formId = React.useId();
 
   const { pageIndex, pageSize, setPageIndex, setPageSize } = usePagination();
 
   const form = useForm({
     defaultValues: {
-      cabinet_id: 0,
       socket_code: "",
-      status: "all",
+      status: "",
     },
     validators: {
       onChange: formSchema,
     },
-    onSubmit: async () => {},
+    onSubmit: async ({ value }) => {
+      setPageIndex(0);
+      setSocketCode(value.socket_code);
+      setStatus(calculateStatus(value.status));
+    },
   });
+
+  const payload = calculatePayload({
+    cabinetId: props.cabinetId,
+    pageIndex,
+    pageSize,
+    socketCode,
+    status,
+  });
+
+  const query = useQuery({
+    queryKey: ["sockets", payload],
+    queryFn: async () => {
+      return readSocketList(...payload);
+    },
+  });
+
+  const data = query.data?.rows || [];
+  const total = query.data?.total || 0;
 
   return (
     <Card className="pb-0">
       <CardHeader>
         <CardTitle>插座列表</CardTitle>
-        <CardDescription>插座列表</CardDescription>
+        <CardDescription>该充电柜中的插座列表</CardDescription>
         <CardAction>
-          <Button size={"icon"} variant={"outline"}>
-            <SpinnerWrapper>
+          <Button
+            size={"icon"}
+            variant={"outline"}
+            onClick={() => query.refetch()}
+            disabled={query.isRefetching}
+          >
+            <SpinnerWrapper isLoading={query.isRefetching}>
               <RefreshCcw />
             </SpinnerWrapper>
           </Button>
         </CardAction>
       </CardHeader>
       <CardContent>
-        <form>
+        <form
+          id={formId}
+          onSubmit={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            form.handleSubmit();
+          }}
+          onReset={() => {
+            form.reset();
+          }}
+        >
           <TableFieldGrid>
             <form.Field name="socket_code">
               {(field) => {
@@ -101,7 +175,7 @@ export const SocketList = () => {
                   <Field data-invalid={isInvalid}>
                     <FieldLabel>插座状态</FieldLabel>
                     <Select
-                      value={field.state.value}
+                      value={field.state.value || "all"}
                       onValueChange={field.handleChange}
                     >
                       <SelectTrigger>
@@ -146,7 +220,7 @@ export const SocketList = () => {
           重置
         </Button>
         <Button asChild className="sm:ms-auto" variant={"outline"}>
-          <Link href="/sockets/new">
+          <Link href={`/cabinets/${props.cabinetId}/new-socket`}>
             <Plus />
             新增插座
           </Link>
@@ -159,11 +233,11 @@ export const SocketList = () => {
             pageSize={pageSize}
             onPageIndexChange={setPageIndex}
             onPageSizeChange={setPageSize}
-            total={0}
+            total={total}
           />
         }
       >
-        <SocketTable data={[]} total={0} />
+        <SocketTable data={data} total={total} />
       </TableContainer>
     </Card>
   );

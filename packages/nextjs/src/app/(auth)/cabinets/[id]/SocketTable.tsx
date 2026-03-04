@@ -1,4 +1,7 @@
 "use client";
+import { DateCell } from "@/components/DateCell";
+import { SpinnerWrapper } from "@/components/SpinnerWrapper";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -8,13 +11,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { ChargingSocket } from "@/db/schema";
+import { deleteSocketAction } from "@/shared/server/action";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createColumnHelper,
   flexRender,
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import { Trash } from "lucide-react";
 import React from "react";
+import { toast } from "sonner";
 
 const columnHelper = createColumnHelper<ChargingSocket>();
 const columns = [
@@ -23,6 +30,10 @@ const columns = [
   }),
   columnHelper.accessor("create_time", {
     header: "创建时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return <DateCell date={new Date(value)} />;
+    },
   }),
   columnHelper.accessor("fault_note", {
     header: "故障备注",
@@ -32,6 +43,10 @@ const columns = [
   }),
   columnHelper.accessor("last_used_time", {
     header: "上次使用时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return value && <DateCell date={new Date(value)} />;
+    },
   }),
   columnHelper.accessor("rated_current", {
     header: "额定电流",
@@ -53,8 +68,53 @@ const columns = [
   }),
   columnHelper.accessor("update_time", {
     header: "更新时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+      return <DateCell date={new Date(value)} />;
+    },
+  }),
+  columnHelper.display({
+    id: "actions",
+    header: "操作",
+    cell: ({ row }) => {
+      const id = row.original.id;
+      return <DeleteCell socketId={id} />;
+    },
   }),
 ];
+
+type DeleteCellProps = {
+  socketId: number;
+};
+
+const DeleteCell = (props: DeleteCellProps) => {
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: async (socketId: number) => {
+      return deleteSocketAction(socketId);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sockets"] });
+    },
+  });
+
+  return (
+    <Button
+      variant={"outline"}
+      size={"icon"}
+      onClick={() => mutation.mutate(props.socketId)}
+      disabled={mutation.isPending}
+    >
+      <SpinnerWrapper isLoading={mutation.isPending}>
+        <Trash />
+      </SpinnerWrapper>
+    </Button>
+  );
+};
 
 type SocketTableProps = {
   data: ChargingSocket[];
@@ -75,6 +135,7 @@ export const SocketTable = (props: SocketTableProps) => {
     initialState: {
       columnVisibility: {
         id: false,
+        cabinet_id: false,
       },
     },
   });
