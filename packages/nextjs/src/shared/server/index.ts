@@ -11,9 +11,9 @@ import {
 import { CabinetService } from "./cabinet";
 import { HashService } from "./hash";
 import { OrderService } from "./order";
+import { PaymentRecordService } from "./paymentRecord";
 import { SocketService } from "./socket";
 import { UserService } from "./user";
-import { WebsocketService } from "./websocket";
 
 type CallbackFn<TArgs extends unknown[], TReturn> = (...args: TArgs) => TReturn;
 
@@ -47,7 +47,8 @@ export class ServiceContainer {
   socketService: SocketService;
   userService: UserService;
   orderService: OrderService;
-  websocketService: WebsocketService;
+  paymentRecordService: PaymentRecordService;
+
   // Alias
   /**
    * @deprecated use authService instead
@@ -113,7 +114,7 @@ export class ServiceContainer {
     const cabinetService = new CabinetService(db);
     const socketService = new SocketService(db);
     const orderService = new OrderService(db);
-    const websocketService = new WebsocketService();
+    const paymentRecordService = new PaymentRecordService(db);
 
     this.db = db;
 
@@ -127,7 +128,7 @@ export class ServiceContainer {
     this.userService = userService;
     this.socketService = socketService;
     this.orderService = orderService;
-    this.websocketService = websocketService;
+    this.paymentRecordService = paymentRecordService;
 
     // Alias
     this.authHelper = this.authService;
@@ -154,8 +155,8 @@ export class ServiceContainer {
         console.error(error);
 
         return Response.json(
-          { error: this.errorHelper.calculateErrorMessage(error) },
-          { status: this.errorHelper.calculateErrorStatusCode(error) },
+          { error: this.errorService.calculateErrorMessage(error) },
+          { status: this.errorService.calculateErrorStatusCode(error) },
         );
       }
     };

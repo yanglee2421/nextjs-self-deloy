@@ -1,4 +1,5 @@
 "use client";
+import { DateCell } from "@/components/DateCell";
 import {
   Table,
   TableBody,
@@ -20,6 +21,11 @@ const columnHelper = createColumnHelper<PaymentRecord>();
 const columns = [
   columnHelper.accessor("create_time", {
     header: "创建时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+
+      return <DateCell date={new Date(value)} />;
+    },
   }),
   columnHelper.accessor("id", {
     header: "ID",
@@ -55,10 +61,12 @@ type PaymentRecordTableProps = {
 export const PaymentRecordTable = (props: PaymentRecordTableProps) => {
   "use no memo";
 
+  const data = React.useMemo(() => props.data, [props.data]);
+
   const table = useReactTable({
     getCoreRowModel: getCoreRowModel(),
     columns,
-    data: props.data,
+    data,
     getRowId: (row) => row.id.toString(),
     initialState: {
       columnVisibility: {

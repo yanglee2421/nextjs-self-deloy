@@ -9,7 +9,7 @@ const {
   cabinetService,
   socketService,
   orderService,
-  websocketService,
+  paymentRecordService,
 } = RouteHelper.instance;
 
 export const logoutAction = async () => {
@@ -118,7 +118,13 @@ export const readOrderList = async (
   return result;
 };
 
-export const socketTestAction = async (message: string) => {
+export const readPaymentRecordList = async (
+  ...args: Parameters<typeof paymentRecordService.readList>
+) => {
   await cookieSessionService.verifySession();
-  websocketService.sendMessage(message);
+  const result = await paymentRecordService.readList(...args);
+
+  revalidatePath("/(auth)/payment-records", "layout");
+
+  return result;
 };
