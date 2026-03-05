@@ -9,6 +9,7 @@ import {
   SessionDBService,
 } from "@/shared/server/session";
 import { CabinetService } from "./cabinet";
+import { FeedbackService } from "./Feedback";
 import { HashService } from "./hash";
 import { OrderService } from "./order";
 import { PaymentRecordService } from "./paymentRecord";
@@ -48,6 +49,7 @@ export class ServiceContainer {
   userService: UserService;
   orderService: OrderService;
   paymentRecordService: PaymentRecordService;
+  feedbackService: FeedbackService;
 
   // Alias
   /**
@@ -115,6 +117,7 @@ export class ServiceContainer {
     const socketService = new SocketService(db);
     const orderService = new OrderService(db);
     const paymentRecordService = new PaymentRecordService(db);
+    const feedbackService = new FeedbackService(db);
 
     this.db = db;
 
@@ -129,6 +132,7 @@ export class ServiceContainer {
     this.socketService = socketService;
     this.orderService = orderService;
     this.paymentRecordService = paymentRecordService;
+    this.feedbackService = feedbackService;
 
     // Alias
     this.authHelper = this.authService;

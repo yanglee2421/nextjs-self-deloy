@@ -106,8 +106,13 @@ export const PaymentRecordList = () => {
         <CardTitle>支付历史</CardTitle>
         <CardDescription></CardDescription>
         <CardAction>
-          <Button size={"icon"} variant={"outline"}>
-            <SpinnerWrapper>
+          <Button
+            size={"icon"}
+            variant={"outline"}
+            disabled={query.isPending}
+            onClick={() => query.refetch()}
+          >
+            <SpinnerWrapper isLoading={query.isRefetching}>
               <RefreshCcw />
             </SpinnerWrapper>
           </Button>

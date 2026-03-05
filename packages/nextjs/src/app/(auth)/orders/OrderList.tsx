@@ -141,8 +141,13 @@ export const OrderList = () => {
           这里展示了系统中的充电订单信息，可以进行查看和管理
         </CardDescription>
         <CardAction>
-          <Button variant={"outline"} size={"icon"}>
-            <SpinnerWrapper>
+          <Button
+            variant={"outline"}
+            size={"icon"}
+            disabled={query.isRefetching}
+            onClick={() => query.refetch()}
+          >
+            <SpinnerWrapper isLoading={query.isRefetching}>
               <RefreshCcw />
             </SpinnerWrapper>
           </Button>

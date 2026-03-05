@@ -128,3 +128,14 @@ export const readPaymentRecordList = async (
 
   return result;
 };
+
+export const readFeedbackList = async (
+  ...args: Parameters<typeof RouteHelper.instance.feedbackService.readList>
+) => {
+  await cookieSessionService.verifySession();
+  const result = await RouteHelper.instance.feedbackService.readList(...args);
+
+  revalidatePath("/(auth)/feedbacks", "layout");
+
+  return result;
+};

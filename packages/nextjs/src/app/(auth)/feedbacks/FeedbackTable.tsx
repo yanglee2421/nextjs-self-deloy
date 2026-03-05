@@ -1,4 +1,5 @@
 "use client";
+import { DateCell } from "@/components/DateCell";
 import {
   Table,
   TableBody,
@@ -26,6 +27,12 @@ const columns = [
   }),
   columnHelper.accessor("create_time", {
     header: "创建时间",
+    cell: ({ getValue }) => {
+      const value = getValue();
+      if (!value) return null;
+
+      return <DateCell date={new Date(value)} />;
+    },
   }),
   columnHelper.accessor("id", {
     header: "ID",
@@ -58,10 +65,12 @@ type FeedbackTableProps = {
 export const FeedbackTable = (props: FeedbackTableProps) => {
   "use no memo";
 
+  const data = React.useMemo(() => props.data, [props.data]);
+
   const table = useReactTable({
     getCoreRowModel: getCoreRowModel(),
     columns,
-    data: props.data,
+    data,
     getRowId: (row) => row.id.toString(),
     initialState: {
       columnVisibility: {
