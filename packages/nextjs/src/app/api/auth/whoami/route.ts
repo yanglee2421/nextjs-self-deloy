@@ -1,15 +1,18 @@
+import { ErrorService, NotFoundError } from "@/shared/error";
 import { RouteHelper } from "@/shared/server";
 
-const { userHelper } = RouteHelper.instance;
-
 export const POST = RouteHelper.instance.createHandler(
-  async (helper, request: Request) => {
+  async (container, request: Request) => {
     const authorizationHeader =
       RouteHelper.getAuthorizationFromRequest(request);
     const token =
-      helper.jwtHelper.authorizationHeaderToToken(authorizationHeader);
-    const { userId } = helper.jwtHelper.verifyAccessJwt(token);
-    const user = await userHelper.getUserById(userId);
+      container.jwtService.authorizationHeaderToToken(authorizationHeader);
+    const { userId } = container.jwtService.verifyAccessJwt(token);
+    const users = await container.userService.read(userId);
+    const user = ErrorService.atOneOrThrow(
+      users,
+      () => new NotFoundError("用户不存在"),
+    );
 
     return user;
   },

@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { RouteHelper } from "@/shared/server";
+import { z } from "zod";
 
 const { userHelper } = RouteHelper.instance;
 
@@ -22,7 +22,7 @@ export const GET = RouteHelper.instance.createHandler(
     const params = getUsersSchema.parse(body);
     const { pageIndex, pageSize, phone } = params;
 
-    const { rows, total } = await userHelper.getUsers({
+    const { rows, total } = await userHelper.readList({
       pageIndex,
       pageSize,
       phone,

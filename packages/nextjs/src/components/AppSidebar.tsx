@@ -14,6 +14,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { VersionSwitcher } from "@/components/version-switcher";
+import { AuthContext } from "@/shared/client/AuthContext";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
@@ -107,6 +108,8 @@ export const AppSidebar = ({
 }: React.ComponentProps<typeof Sidebar>) => {
   const pathname = usePathname();
 
+  const { user } = React.use(AuthContext);
+
   return (
     <Sidebar {...props}>
       <SidebarHeader>
@@ -138,9 +141,9 @@ export const AppSidebar = ({
       <SidebarFooter>
         <NavUser
           user={{
-            name: "John Doe",
-            email: "john.doe@example.com",
-            avatar: "/path/to/avatar.jpg",
+            name: user?.nickname || `用户#${user?.id}`,
+            email: user?.phone || "未提供手机号",
+            avatar: "",
           }}
         />
       </SidebarFooter>

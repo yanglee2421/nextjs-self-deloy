@@ -37,19 +37,19 @@ export const signupAction = async (phone: string, password: string) => {
 };
 
 export const getUsersAction = async (
-  ...args: Parameters<typeof userService.getUsers>
+  ...args: Parameters<typeof userService.readList>
 ) => {
   await cookieSessionService.verifySession();
-  const result = await userService.getUsers(...args);
+  const result = await userService.readList(...args);
 
   return result;
 };
 
 export const createUserAction = async (
-  ...args: Parameters<typeof userService.createUser>
+  ...args: Parameters<typeof userService.create>
 ) => {
   await cookieSessionService.verifySession();
-  const result = await userService.createUser(...args);
+  const result = await userService.create(...args);
 
   revalidatePath("/(auth)/users", "layout");
 
@@ -58,7 +58,7 @@ export const createUserAction = async (
 
 export const deleteUserAction = async (id: number) => {
   await cookieSessionService.verifySession();
-  const result = await userService.deleteUser(id);
+  const result = await userService.delete(id);
 
   revalidatePath("/(auth)/users", "layout");
 
@@ -66,10 +66,10 @@ export const deleteUserAction = async (id: number) => {
 };
 
 export const updateUserAction = async (
-  ...args: Parameters<typeof userService.updateUser>
+  ...args: Parameters<typeof userService.update>
 ) => {
   await cookieSessionService.verifySession();
-  const result = await userService.updateUser(...args);
+  const result = await userService.update(...args);
 
   revalidatePath("/(auth)/users", "layout");
 

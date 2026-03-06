@@ -33,7 +33,7 @@ export class UserService {
     this.#hash = hash;
   }
 
-  async getUsers(params: GetUsersParams) {
+  async readList(params: GetUsersParams) {
     const { pageIndex, pageSize, phone } = params;
 
     const rows = await this.#db
@@ -71,8 +71,8 @@ export class UserService {
     return { rows, total };
   }
 
-  async getUserById(id: number) {
-    const [user] = await this.#db
+  read(id: number) {
+    return this.#db
       .select({
         id: schema.userTable.id,
         phone: schema.userTable.phone,
@@ -86,15 +86,9 @@ export class UserService {
       .from(schema.userTable)
       .where(sql.eq(schema.userTable.id, id))
       .limit(1);
-
-    if (!user) {
-      throw new Error(`User #${id} not found`, { cause: 404 });
-    }
-
-    return user;
   }
 
-  async createUser(params: CreateUserParams) {
+  async create(params: CreateUserParams) {
     const [existingUser] = await this.#db
       .select({ id: schema.userTable.id })
       .from(schema.userTable)
@@ -134,8 +128,8 @@ export class UserService {
     return rows;
   }
 
-  async deleteUser(id: number) {
-    const rows = await this.#db
+  delete(id: number) {
+    return this.#db
       .delete(schema.userTable)
       .where(sql.eq(schema.userTable.id, id))
       .returning({
@@ -148,12 +142,10 @@ export class UserService {
         update_time: schema.userTable.update_time,
         nickname: schema.userTable.nickname,
       });
-
-    return rows;
   }
 
-  async updateUser(id: number, params: UpdateUserParams) {
-    const rows = await this.#db
+  update(id: number, params: UpdateUserParams) {
+    return this.#db
       .update(schema.userTable)
       .set({
         phone: params.phone,
@@ -172,8 +164,6 @@ export class UserService {
         update_time: schema.userTable.update_time,
         nickname: schema.userTable.nickname,
       });
-
-    return rows;
   }
 }
 
