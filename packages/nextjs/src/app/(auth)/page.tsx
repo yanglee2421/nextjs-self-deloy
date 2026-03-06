@@ -1,10 +1,8 @@
 import * as schema from "@/db/schema";
 import { ServiceContainer } from "@/shared/server";
-import { logoutAction } from "@/shared/server/action";
 import * as sql from "drizzle-orm";
 import React from "react";
 import { Dashboard } from "./Dashboard";
-import { LogoutButton } from "./LogoutButton";
 
 export default async function Home() {
   const database = ServiceContainer.instance.db;
@@ -46,9 +44,6 @@ export default async function Home() {
 
   return (
     <React.Fragment>
-      <form action={logoutAction}>
-        <LogoutButton />
-      </form>
       <Dashboard
         {...{
           userCount,

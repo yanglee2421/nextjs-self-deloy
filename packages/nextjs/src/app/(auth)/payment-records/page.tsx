@@ -1,5 +1,9 @@
 import { PaymentRecordList } from "./PaymentRecordList";
 
 export default function Page() {
-  return <PaymentRecordList />;
+  return (
+    <div className="p-6">
+      <PaymentRecordList />
+    </div>
+  );
 }

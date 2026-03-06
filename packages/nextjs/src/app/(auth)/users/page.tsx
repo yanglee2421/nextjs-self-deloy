@@ -7,5 +7,9 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <UserList />;
+  return (
+    <div className="p-6">
+      <UserList />
+    </div>
+  );
 }

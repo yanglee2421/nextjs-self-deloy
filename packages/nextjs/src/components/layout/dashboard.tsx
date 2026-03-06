@@ -90,7 +90,7 @@ export const DashboardLayout = (props: React.PropsWithChildren) => {
           <div className="mx-auto"></div>
           <ModeToggle />
         </header>
-        <div className="flex min-w-0 flex-1 flex-col gap-4 p-4">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
           {props.children}
         </div>
       </SidebarInset>

@@ -1,5 +1,9 @@
 import { FeedbackList } from "./FeedbackList";
 
 export default function Page() {
-  return <FeedbackList />;
+  return (
+    <div className="p-6">
+      <FeedbackList />
+    </div>
+  );
 }

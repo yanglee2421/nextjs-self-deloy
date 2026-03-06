@@ -1,5 +1,9 @@
 import { CabinetList } from "./CabinetList";
 
 export default function Page() {
-  return <CabinetList />;
+  return (
+    <div className="p-6">
+      <CabinetList />
+    </div>
+  );
 }

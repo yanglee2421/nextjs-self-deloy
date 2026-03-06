@@ -3,6 +3,7 @@ import { SearchForm } from "@/components/search-form";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -13,8 +14,10 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { VersionSwitcher } from "@/components/version-switcher";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React from "react";
+import { NavUser } from "./NavUser";
 
 // This is sample data.
 const data = {
@@ -123,7 +126,7 @@ export const AppSidebar = ({
                 {item.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={pathname === item.url}>
-                      <a href={item.url}>{item.title}</a>
+                      <Link href={item.url}>{item.title}</Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
@@ -132,6 +135,15 @@ export const AppSidebar = ({
           </SidebarGroup>
         ))}
       </SidebarContent>
+      <SidebarFooter>
+        <NavUser
+          user={{
+            name: "John Doe",
+            email: "john.doe@example.com",
+            avatar: "/path/to/avatar.jpg",
+          }}
+        />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );

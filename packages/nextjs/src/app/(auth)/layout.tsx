@@ -2,11 +2,11 @@ import { DashboardLayout } from "@/components/layout/dashboard";
 import { RouteHelper } from "@/shared/server";
 import { NavigateHelper } from "@/shared/server/navigate";
 
-const { sessionHelper } = RouteHelper.instance;
+const { cookieSessionService } = RouteHelper.instance;
 
 export default async function AuthLayout(props: React.PropsWithChildren) {
   try {
-    await sessionHelper.verifySession(true);
+    await cookieSessionService.verifySession(true);
   } catch {
     NavigateHelper.navigateToLogin();
   }

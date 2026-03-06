@@ -20,7 +20,7 @@ export default async function Page(props: PageProps<"/users/[id]">) {
   }
 
   return (
-    <div>
+    <div className="p-6">
       <div className="mx-auto max-inline-2xl">
         <Card>
           <UserEditForm id={+id} defaultValues={user} />

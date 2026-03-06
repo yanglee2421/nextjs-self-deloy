@@ -10,5 +10,5 @@ export default async function Page(props: PageProps<"/cabinets/[id]/edit">) {
   const cabinets = await cabinetService.read(+id);
   const cabinet = ErrorService.atOneOrThrow(cabinets, NavigateService.notFound);
 
-  return <>{cabinet.id}</>;
+  return <div className="p-6">{cabinet.id}</div>;
 }
