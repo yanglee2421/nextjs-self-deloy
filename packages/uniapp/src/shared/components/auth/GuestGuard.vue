@@ -1,40 +1,44 @@
-<script lang='ts' setup>
-import { useWatcher } from 'alova/client'
-import { storeToRefs } from 'pinia'
-import { useAuthStore } from '@/shared/hooks/useAuthStore'
-import { httpClient } from '@/shared/httpClient'
+<script lang="ts" setup>
+import { useAuthStore } from "@/shared/hooks/useAuthStore";
+import { httpClient } from "@/shared/httpClient";
+import { useWatcher } from "alova/client";
+import { storeToRefs } from "pinia";
 
-const { token } = storeToRefs(useAuthStore())
-const { data, error, loading } = useWatcher(() => {
-  return httpClient.Post('/auth/whoami')
-}, [token], {
-  immediate: true,
-  middleware: (_, next) => {
-    const authToken = unref(token)
-
-    if (!authToken) {
-      return
-    }
-
-    return next()
+const { refreshToken } = storeToRefs(useAuthStore());
+const { data, error, loading } = useWatcher(
+  () => {
+    return httpClient.Post("/auth/whoami");
   },
-})
+  [refreshToken],
+  {
+    immediate: true,
+    middleware: (_, next) => {
+      const authToken = unref(refreshToken);
+
+      if (!authToken) {
+        return;
+      }
+
+      return next();
+    },
+  },
+);
 
 const showFallback = computed(() => {
-  if (!token.value) {
-    return false
+  if (!refreshToken.value) {
+    return false;
   }
 
   if (loading.value) {
-    return false
+    return false;
   }
 
   if (error.value) {
-    return true
+    return true;
   }
 
-  return !data.value
-})
+  return !data.value;
+});
 </script>
 
 <template>

@@ -1,22 +1,22 @@
-<script lang='ts' setup>
-import { storeToRefs } from 'pinia'
-import { useAuthStore } from '@/shared/hooks/useAuthStore'
-import LoadingScreen from './LoadingScreen.vue'
+<script lang="ts" setup>
+import { useAuthStore } from "@/shared/hooks/useAuthStore";
+import { storeToRefs } from "pinia";
+import LoadingScreen from "./LoadingScreen.vue";
 
-const router = useRouter()
-const { token } = storeToRefs(useAuthStore())
+const router = useRouter();
+const { refreshToken } = storeToRefs(useAuthStore());
 
 watchPostEffect(() => {
-  if (!token.value) {
-    return
+  if (!refreshToken.value) {
+    return;
   }
 
   router.replaceAll({
-    name: 'home',
-    animationType: 'none',
-    navType: 'pushTab',
-  })
-})
+    name: "home",
+    animationType: "none",
+    navType: "pushTab",
+  });
+});
 </script>
 
 <template>

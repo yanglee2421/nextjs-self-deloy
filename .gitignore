@@ -21,8 +21,8 @@ dist
 *.sw?
 
 # unh
-pages.json
-manifest.json
+# pages.json
+# manifest.json
 
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 

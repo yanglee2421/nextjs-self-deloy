@@ -38,8 +38,6 @@
     "build:nextjs": "pnpm -F nextjs build"
   },
   "devDependencies": {
-    "@uni-helper/eslint-config": "^0.4.0",
-    "@unocss/eslint-config": "^66.3.3",
     "eslint": "^9.39.2",
     "eslint-config-next": "16.1.6",
     "prettier": "^3.8.1",
