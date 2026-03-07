@@ -1,22 +1,33 @@
 # 充电桩
 
-## 后台
+## 环境配置
 
-### Route Handlers
+### 安装数据库
 
-Route Handler 供非nextjs客户端使用
+本项目依赖Postgresql数据库，通过[此链接](https://www.enterprisedb.com/downloads/postgres-postgresql-downloads)下载
 
-其中:
+### NodeJS
 
-- 不操作cookie
-- 不操作nextjs缓存
-- 使用jwt作为鉴权凭证
+本项目使用NodeJS作为运行环境，通过[此链接](https://nodejs.org/en/download)下载
 
-### Server Actions
+### 包管理器
 
-Server Actions供Next.js网页面使用, 为内部提供完全的TS类型
+本项目采用`pnpm`作为包管理器，通过以下代码安装它, 在Windwows上使用时需要设置`ExecutionPolicy`, 详见[链接](https://learn.microsoft.com/zh-cn/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-7.5)
 
-- client: 使用react-query调用server actions
-- client: 使用react-form 加强原生form
-- server: 全部交互走server actions以提供完整框架能力
-- server: 使用RSC + cookie进行路由鉴权
+```powershell
+corepack enable
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned
+```
+
+## 开发
+
+```powershell
+# 以开发模式运行
+pnpm -r dev
+# 打包代码
+pnpm -r build
+# 部署NextJS
+pnpm -F nextjs start
+```
+
+## 部署
