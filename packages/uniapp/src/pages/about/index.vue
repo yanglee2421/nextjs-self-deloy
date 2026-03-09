@@ -1,89 +1,90 @@
 <script setup lang="ts">
-import AuthGuard from '@/shared/components/auth/AuthGuard.vue'
-import NavigateToLogin from '@/shared/components/auth/NavigateToLogin.vue'
-import { useAuthStore } from '@/shared/hooks/useAuthStore'
+import AuthGuard from "@/shared/components/auth/AuthGuard.vue";
+import { useAuthStore } from "@/shared/hooks/auth";
 
 definePage({
-  name: 'about',
-  layout: 'tabbar',
+  name: "about",
+  layout: "tabbar",
   style: {
-    navigationBarTitleText: '关于',
+    navigationBarTitleText: "关于",
   },
-})
+});
 
-const { setToken, setUser } = useAuthStore()
+const { setRefreshToken, setAccessToken } = useAuthStore();
 
 // 核心团队成员
 const coreTeam = [
   {
-    name: '不如摸鱼去',
-    avatar: 'https://avatars.githubusercontent.com/u/26426873?v=4',
-    role: '前端打工仔',
-    desc: '负责WotUI组件库的开发和维护',
-    github: 'https://github.com/Moonofweisheng',
+    name: "不如摸鱼去",
+    avatar: "https://avatars.githubusercontent.com/u/26426873?v=4",
+    role: "前端打工仔",
+    desc: "负责WotUI组件库的开发和维护",
+    github: "https://github.com/Moonofweisheng",
   },
   {
-    name: '二狗',
-    avatar: 'https://avatars.githubusercontent.com/u/50100966?v=4',
-    role: '灵活就业大师',
-    desc: '问题毁灭者，总能迅速解决各种技术难题',
-    github: 'https://github.com/810505339',
+    name: "二狗",
+    avatar: "https://avatars.githubusercontent.com/u/50100966?v=4",
+    role: "灵活就业大师",
+    desc: "问题毁灭者，总能迅速解决各种技术难题",
+    github: "https://github.com/810505339",
   },
   {
-    name: 'RJQingHuan',
-    avatar: 'https://avatars.githubusercontent.com/u/53939074?v=4',
-    role: 'Pull Shark',
-    desc: '热衷参与开源组件建设',
-    github: 'https://github.com/RJQingHuan',
+    name: "RJQingHuan",
+    avatar: "https://avatars.githubusercontent.com/u/53939074?v=4",
+    role: "Pull Shark",
+    desc: "热衷参与开源组件建设",
+    github: "https://github.com/RJQingHuan",
   },
   {
-    name: 'skiyee',
-    avatar: 'https://avatars.githubusercontent.com/u/120664167?v=4',
-    role: 'uni-ku 的创立者，重金雇佣兵',
-    desc: '精通 JS 和 TS 的全能攻城狮',
-    github: 'https://github.com/skiyee',
+    name: "skiyee",
+    avatar: "https://avatars.githubusercontent.com/u/120664167?v=4",
+    role: "uni-ku 的创立者，重金雇佣兵",
+    desc: "精通 JS 和 TS 的全能攻城狮",
+    github: "https://github.com/skiyee",
   },
   {
-    name: 'jasper-ops',
-    avatar: 'https://avatars.githubusercontent.com/u/85024227?v=4',
-    role: '新技术狂热分子',
-    desc: '始终走在技术前沿，热衷于探索最新的开发趋势',
-    github: 'https://github.com/jasper-ops',
+    name: "jasper-ops",
+    avatar: "https://avatars.githubusercontent.com/u/85024227?v=4",
+    role: "新技术狂热分子",
+    desc: "始终走在技术前沿，热衷于探索最新的开发趋势",
+    github: "https://github.com/jasper-ops",
   },
-]
+];
 
 function openUrl(url: string) {
-  window.open(url, '_blank')
+  window.open(url, "_blank");
 }
 
 // 打开公众号二维码
 function openWeChat() {
   uni.previewImage({
-    urls: ['https://wot-ui.cn/wechatPublicAccount.png'],
-  })
+    urls: ["https://wot-ui.cn/wechatPublicAccount.png"],
+  });
 }
 
 // 打开捐赠二维码
 function donate() {
   uni.previewImage({
-    urls: ['https://wot-ui.cn/weixinQrcode.jpg'],
-  })
+    urls: ["https://wot-ui.cn/weixinQrcode.jpg"],
+  });
 }
 </script>
 
 <template>
   <AuthGuard>
-    <template #fallback>
-      <NavigateToLogin />
-    </template>
-
-    <view class="min-h-screen bg-gray-100 py-3 dark:bg-[var(--wot-dark-background)]">
+    <view
+      class="min-h-screen bg-gray-100 py-3 dark:bg-[var(--wot-dark-background)]"
+    >
       <!-- 头部介绍 -->
       <view class="mx-3 mb-3 flex flex-col gap-2">
-        <text class="text-6 text-gray-800 font-bold dark:text-[var(--wot-dark-color)]">
+        <text
+          class="text-6 font-bold text-gray-800 dark:text-[var(--wot-dark-color)]"
+        >
           关于我们
         </text>
-        <text class="text-3.5 text-gray-600 leading-snug dark:text-[var(--wot-dark-color2)]">
+        <text
+          class="text-3.5 leading-snug text-gray-600 dark:text-[var(--wot-dark-color2)]"
+        >
           我是不如摸鱼去，一个前端打工仔，我和我的小伙伴们正在致力于开发轻量、高效的uni-app组件库和高效、易用的uni-app快速开发模板。
         </text>
       </view>
@@ -99,15 +100,19 @@ function donate() {
           >
             <image
               :src="member.avatar"
-              class="mx-auto mb-2 h-16 w-16 border-2 border-blue-200 rounded-full dark:border-blue-800"
+              class="mx-auto mb-2 h-16 w-16 rounded-full border-2 border-blue-200 dark:border-blue-800"
             />
-            <view class="mb-1 text-3.5 text-gray-800 font-bold dark:text-[var(--wot-dark-color)]">
+            <view
+              class="text-3.5 mb-1 font-bold text-gray-800 dark:text-[var(--wot-dark-color)]"
+            >
               {{ member.name }}
             </view>
-            <view class="mb-2 text-2.5 text-blue-600 dark:text-blue-400">
+            <view class="text-2.5 mb-2 text-blue-600 dark:text-blue-400">
               {{ member.role }}
             </view>
-            <view class="text-2.5 text-gray-600 leading-snug dark:text-[var(--wot-dark-color2)]">
+            <view
+              class="text-2.5 leading-snug text-gray-600 dark:text-[var(--wot-dark-color2)]"
+            >
               {{ member.desc }}
             </view>
           </view>
@@ -116,15 +121,27 @@ function donate() {
 
       <!-- 关于 uni-helper -->
       <demo-block title="关于 uni-helper 团队" transparent>
-        <view class="rounded-3 bg-white p-5 dark:bg-[var(--wot-dark-background2)]">
-          <text class="mb-3 block text-3.5 text-gray-600 leading-relaxed dark:text-[var(--wot-dark-color2)]">
-            <text class="text-blue-600" @click="openUrl('https://uni-helper.cn/')">
+        <view
+          class="rounded-3 bg-white p-5 dark:bg-[var(--wot-dark-background2)]"
+        >
+          <text
+            class="text-3.5 mb-3 block leading-relaxed text-gray-600 dark:text-[var(--wot-dark-color2)]"
+          >
+            <text
+              class="text-blue-600"
+              @click="openUrl('https://uni-helper.cn/')"
+            >
               uni-helper
             </text>
-            是一个旨在增强 uni-app 系列产品的开发体验为爱发电的非官方组织。作为靠爱发电的非官方项目，uni-helper 提供了打包工具插件支持、编辑器扩展支持、NPM 包等并尽力维护它们。
+            是一个旨在增强 uni-app
+            系列产品的开发体验为爱发电的非官方组织。作为靠爱发电的非官方项目，uni-helper
+            提供了打包工具插件支持、编辑器扩展支持、NPM 包等并尽力维护它们。
           </text>
-          <text class="text-3.5 text-gray-600 leading-relaxed dark:text-[var(--wot-dark-color2)]">
-            在此我们特别向 uni-helper 团队表示感谢，他们为 uni-app 系列产品提供了强大的支持，包括打包工具插件支持、编辑器扩展支持等，这使我们得以站在巨人的巨人的肩膀上完成此项目。
+          <text
+            class="text-3.5 leading-relaxed text-gray-600 dark:text-[var(--wot-dark-color2)]"
+          >
+            在此我们特别向 uni-helper 团队表示感谢，他们为 uni-app
+            系列产品提供了强大的支持，包括打包工具插件支持、编辑器扩展支持等，这使我们得以站在巨人的巨人的肩膀上完成此项目。
           </text>
         </view>
       </demo-block>
@@ -149,7 +166,14 @@ function donate() {
         </wd-cell-group>
       </demo-block>
 
-      <WdButton @click="() => { setToken(''); setUser(null); }">
+      <WdButton
+        @click="
+          () => {
+            setAccessToken('');
+            setRefreshToken('');
+          }
+        "
+      >
         注销登录
       </WdButton>
     </view>

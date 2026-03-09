@@ -1,7 +1,7 @@
-<script lang='ts' setup></script>
+<script lang="ts" setup></script>
 
 <template>
-  <view />
+  <view> </view>
 </template>
 
 <style scoped></style>

@@ -1,50 +1,39 @@
 <script lang="ts" setup>
-import { useAuthStore } from "@/shared/hooks/useAuthStore";
-import { httpClient } from "@/shared/httpClient";
-import { useWatcher } from "alova/client";
-import { storeToRefs } from "pinia";
+import { useAuthStore, useAuthUser, useWhoami } from "@/shared/hooks/auth";
+import LoadingScreen from "./LoadingScreen.vue";
 
+const user = useAuthUser();
+const router = useRouter();
+const { loading } = useWhoami();
 const { refreshToken } = storeToRefs(useAuthStore());
-const { data, error, loading } = useWatcher(
-  () => {
-    return httpClient.Post("/auth/whoami");
-  },
-  [refreshToken],
-  {
-    immediate: true,
-    middleware: (_, next) => {
-      const authToken = unref(refreshToken);
 
-      if (!authToken) {
-        return;
-      }
+const showLoading = computed(() => {
+  const loadingValue = toValue(loading);
+  const refreshTokenValue = toValue(refreshToken);
 
-      return next();
-    },
-  },
-);
+  if (!refreshTokenValue) return false;
 
-const showFallback = computed(() => {
-  if (!refreshToken.value) {
-    return false;
-  }
+  return loadingValue;
+});
 
-  if (loading.value) {
-    return false;
-  }
+watchEffect(() => {
+  const userValue = toValue(user);
 
-  if (error.value) {
-    return true;
-  }
+  console.log(userValue);
 
-  return !data.value;
+  if (!userValue) return;
+
+  router.replaceAll({
+    name: "home",
+    animationType: "none",
+    navType: "pushTab",
+  });
 });
 </script>
 
 <template>
-  <slot v-if="loading" name="pending" />
-  <slot v-else-if="showFallback" name="fallback" :error="error" />
-  <slot :data="data" />
+  <LoadingScreen v-if="showLoading" />
+  <slot v-else></slot>
 </template>
 
 <style scoped></style>
