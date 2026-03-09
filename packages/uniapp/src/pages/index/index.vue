@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AuthGuard from "@/shared/components/auth/AuthGuard.vue";
+import AuthWrapper from "@/shared/components/auth/AuthWrapper.vue";
 
 definePage({
   name: "home",
@@ -49,7 +49,7 @@ function openUrl(url: string) {
 </script>
 
 <template>
-  <AuthGuard>
+  <AuthWrapper>
     <view class="box-border py-3">
       <view
         class="rounded-3 mx-3 box-border bg-white px-4 py-6 text-center dark:bg-[var(--wot-dark-background2)]"
@@ -190,5 +190,5 @@ function openUrl(url: string) {
         <wd-gap :height="50" />
       </wd-action-sheet>
     </view>
-  </AuthGuard>
+  </AuthWrapper>
 </template>

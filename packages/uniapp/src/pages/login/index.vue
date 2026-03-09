@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import GuestGuard from "@/shared/components/auth/GuestGuard.vue";
+import GuestWrapper from "@/shared/components/auth/GuestWrapper.vue";
 import { useLogin } from "@/shared/hooks/auth";
 import bgImg from "@/static/6_22.jpg";
 
@@ -42,7 +42,7 @@ const handleSignup = async () => {
 </script>
 
 <template>
-  <GuestGuard>
+  <GuestWrapper>
     <view
       class="box-border flex h-screen flex-col justify-center gap-10 p-4"
       :style="{ backgroundImage: `url(${bgImg})`, backgroundSize: 'cover' }"
@@ -106,7 +106,7 @@ const handleSignup = async () => {
         </template>
       </WdCard>
     </view>
-  </GuestGuard>
+  </GuestWrapper>
 </template>
 
 <style scoped></style>

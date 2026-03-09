@@ -1,7 +1,8 @@
 import { httpClient } from "@/shared/httpClient";
-import { useWatcher, useRetriableRequest } from "alova/client";
-import { defineStore, storeToRefs } from "pinia";
 import { setCache } from "alova";
+import { useRetriableRequest } from "alova/client";
+import { storeToRefs } from "pinia";
+import { useAuthStore } from "./useAuthStore";
 
 interface LoginResponse {
   message: string;
@@ -9,26 +10,6 @@ interface LoginResponse {
   accessToken: string;
   refreshToken: string;
 }
-
-export const useAuthStore = defineStore("auth", () => {
-  const accessToken = ref<string>("");
-  const refreshToken = ref<string>("");
-
-  const setAccessToken = (newToken: string) => {
-    accessToken.value = newToken;
-  };
-
-  const setRefreshToken = (newToken: string) => {
-    refreshToken.value = newToken;
-  };
-
-  return {
-    accessToken,
-    refreshToken,
-    setAccessToken,
-    setRefreshToken,
-  };
-});
 
 const createMeAlovaInstance = () => {
   return httpClient.Post(

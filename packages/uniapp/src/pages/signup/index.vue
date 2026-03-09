@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import GuestGuard from "@/shared/components/auth/GuestGuard.vue";
+import GuestWrapper from "@/shared/components/auth/GuestWrapper.vue";
 import { useSignup } from "@/shared/hooks/auth";
 
 definePage({
@@ -20,6 +20,7 @@ const form = ref<FormInstance | null>(null);
 const formValues = reactive({
   phone: "",
   password: "",
+  confirmPassword: "",
 });
 
 const router = useRouter();
@@ -41,7 +42,7 @@ const handleLogin = async () => {
 </script>
 
 <template>
-  <GuestGuard>
+  <GuestWrapper>
     <wd-navbar title="注册" safe-area-inset-top fixed />
     <view class="box-border flex h-screen flex-col justify-center gap-10 p-4">
       <WdCard>
@@ -79,6 +80,22 @@ const handleLogin = async () => {
             :rules="[{ required: true, message: '请输入密码' }]"
             prefix-icon="lock-on"
           />
+          <WdInput
+            v-model="formValues.confirmPassword"
+            placeholder="请确认密码"
+            show-password
+            size="large"
+            prop="confirmPassword"
+            :rules="[
+              { required: true, message: '请确认密码' },
+              {
+                required: true,
+                validator: (value) => value === formValues.password,
+                message: '两次输入的密码不一致',
+              },
+            ]"
+            prefix-icon="lock-on"
+          />
         </WdForm>
         <template #footer>
           <view>
@@ -100,7 +117,7 @@ const handleLogin = async () => {
         </template>
       </WdCard>
     </view>
-  </GuestGuard>
+  </GuestWrapper>
 </template>
 
 <style scoped></style>

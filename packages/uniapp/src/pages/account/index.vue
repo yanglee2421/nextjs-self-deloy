@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import AuthGuard from "@/shared/components/auth/AuthGuard.vue";
+import AuthWrapper from "@/shared/components/auth/AuthWrapper.vue";
 
 definePage({
   name: "account",
@@ -24,11 +24,11 @@ const handleScanQRCode = () => {
 </script>
 
 <template>
-  <AuthGuard>
+  <AuthWrapper>
     <view class="p-4">
       <WdButton icon="qrcode" @click="handleScanQRCode">扫码</WdButton>
     </view>
-  </AuthGuard>
+  </AuthWrapper>
 </template>
 
 <style scoped></style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AuthGuard from "@/shared/components/auth/AuthGuard.vue";
-import { useAuthStore } from "@/shared/hooks/auth";
+import AuthWrapper from "@/shared/components/auth/AuthWrapper.vue";
+import { useAuthStore } from "@/shared/hooks/useAuthStore";
 
 definePage({
   name: "about",
@@ -71,7 +71,7 @@ function donate() {
 </script>
 
 <template>
-  <AuthGuard>
+  <AuthWrapper>
     <view
       class="min-h-screen bg-gray-100 py-3 dark:bg-[var(--wot-dark-background)]"
     >
@@ -177,5 +177,5 @@ function donate() {
         注销登录
       </WdButton>
     </view>
-  </AuthGuard>
+  </AuthWrapper>
 </template>

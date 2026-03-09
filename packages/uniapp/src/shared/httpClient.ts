@@ -1,6 +1,6 @@
-import { useAuthStore } from "@/shared/hooks/auth";
 import AdapterUniapp from "@alova/adapter-uniapp";
 import { createAlova } from "alova";
+import { useAuthStore } from "./hooks/useAuthStore";
 
 const resolveToken = (token: string) => `Bearer ${token}`;
 const clamp = (num: number, min: number, max: number) => {
