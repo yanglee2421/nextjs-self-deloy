@@ -7,8 +7,8 @@ export const POST = RouteHelper.instance.createHandler(
       RouteHelper.getAuthorizationFromRequest(request);
     const token =
       container.jwtService.authorizationHeaderToToken(authorizationHeader);
-    const { userId } = container.jwtService.verifyAccessJwt(token);
-    const users = await container.userService.read(userId);
+    const jwtPayload = container.jwtService.verifyAccessJwt(token);
+    const users = await container.userService.read(jwtPayload.userId);
     const user = ErrorService.atOneOrThrow(
       users,
       () => new NotFoundError("用户不存在"),

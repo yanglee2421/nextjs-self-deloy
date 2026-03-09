@@ -2,7 +2,7 @@ import { type DB } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
 import { cookies } from "next/headers";
-import { ErrorService } from "../error";
+import { ErrorService, HttpError } from "../error";
 import { isClamped } from "../math";
 import { JWTService } from "./jwt";
 import { NavigateService } from "./navigate";
@@ -242,7 +242,7 @@ export class JWTSessionService {
 
     if (SessionDBService.isExpired(session)) {
       await this.#dbHelper.delete(sessionId);
-      throw new Error("Session expired.");
+      throw new HttpError("SESSION_EXPIRED", 401);
     }
 
     return session;

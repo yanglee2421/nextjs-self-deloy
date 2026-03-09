@@ -1,5 +1,5 @@
 import { httpClient } from "@/shared/httpClient";
-import { useWatcher } from "alova/client";
+import { useWatcher, useRetriableRequest } from "alova/client";
 import { defineStore, storeToRefs } from "pinia";
 import { setCache } from "alova";
 
@@ -44,7 +44,7 @@ const createMeAlovaInstance = () => {
 export const useWhoami = () => {
   const { refreshToken } = storeToRefs(useAuthStore());
 
-  return useWatcher(createMeAlovaInstance, [refreshToken], {
+  return useRetriableRequest(createMeAlovaInstance, {
     immediate: true,
     middleware: (_, next) => {
       const authToken = toValue(refreshToken);
@@ -52,10 +52,8 @@ export const useWhoami = () => {
 
       return next();
     },
-    retry: (error, ...args) => {
-      console.error(error, ...args);
-
-      return false;
+    retry: (error) => {
+      return !Object.is(Reflect.get(Object(error), "statusCode"), 401);
     },
   });
 };

@@ -3,6 +3,33 @@ import AdapterUniapp from "@alova/adapter-uniapp";
 import { createAlova } from "alova";
 
 const resolveToken = (token: string) => `Bearer ${token}`;
+const clamp = (num: number, min: number, max: number) => {
+  return Math.min(Math.max(num, min), max);
+};
+const isClamped = (num: number, min: number, max: number) => {
+  return Object.is(num, clamp(num, min, max));
+};
+
+class RetryCounter {
+  #retryCount = 0;
+  #maxRetryCount = 3;
+
+  constructor(maxRetryCount: number) {
+    this.#maxRetryCount = maxRetryCount;
+  }
+
+  canRetry() {
+    return this.#retryCount < this.#maxRetryCount;
+  }
+  increment() {
+    this.#retryCount++;
+  }
+  reset() {
+    this.#retryCount = 0;
+  }
+}
+
+const retryCounter = new RetryCounter(1);
 
 export const httpClient = createAlova({
   baseURL: "http://localhost:3000/api",
@@ -26,58 +53,81 @@ export const httpClient = createAlova({
       throw error;
     },
     onSuccess: async (response, method) => {
-      console.log("responded.onSuccess", response);
-
+      console.log("responded.onSuccess", response, method);
       const statusCode = response.statusCode;
-      const msg = response.data?.error;
-      const isUnauthorized = statusCode === 401;
-      const isTokenExpired = msg === "ACCESS_TOKEN_EXPIRED";
-      const isUsedAccessToken = Object.is(
-        method.config.headers?.Authorization,
-        resolveToken(useAuthStore().accessToken),
-      );
-      const needToRefreshToken =
-        isUnauthorized && isTokenExpired && isUsedAccessToken;
+      const msg = Reflect.get(response, "data")?.error;
+      const usedToken = method.config.headers?.Authorization;
+      const { accessToken, refreshToken, setAccessToken, setRefreshToken } =
+        useAuthStore();
+      const bearerToken = resolveToken(accessToken);
+      const bearerRefreshToken = resolveToken(refreshToken);
+      Reflect.set(response, "message", msg || response.errMsg);
 
-      console.log(needToRefreshToken);
-      if (needToRefreshToken) {
-        const refreshToken = useAuthStore().refreshToken;
-        const data = await httpClient
-          .Post(
-            "/auth/refresh",
-            {},
-            {
-              headers: {
-                Authorization: resolveToken(refreshToken),
-              },
-              transform(data) {
-                return Reflect.get(new Object(data), "data") as {
-                  accessToken: string;
-                  refreshToken: string;
-                };
-              },
+      if (isClamped(statusCode, 200, 299)) {
+        return response;
+      }
+
+      if (statusCode !== 401) {
+        return Promise.reject(response);
+      }
+
+      if (msg !== "ACCESS_TOKEN_EXPIRED") {
+        return Promise.reject(response);
+      }
+
+      if (Object.is(usedToken, bearerRefreshToken)) {
+        setAccessToken("");
+        setRefreshToken("");
+
+        return Promise.reject(response);
+      }
+
+      if (!Object.is(usedToken, bearerToken)) {
+        return Promise.reject(response);
+      }
+
+      if (!retryCounter.canRetry()) {
+        retryCounter.reset();
+        return Promise.reject(response);
+      }
+
+      retryCounter.increment();
+      const data = await httpClient
+        .Post(
+          "/auth/refresh",
+          {},
+          {
+            headers: {
+              Authorization: resolveToken(refreshToken),
             },
-          )
-          .send();
+            transform(data) {
+              return Reflect.get(new Object(data), "data") as {
+                accessToken: string;
+                refreshToken: string;
+              };
+            },
+          },
+        )
+        .send();
 
-        useAuthStore().setAccessToken(data.accessToken);
-        useAuthStore().setRefreshToken(data.refreshToken);
+      setAccessToken(data.accessToken);
+      setRefreshToken(data.refreshToken);
 
-        return httpClient.Request({
+      return httpClient
+        .Request({
           url: method.url,
+          method: method.type,
           ...method.config,
           headers: {
             ...method.config.headers,
             Authorization: resolveToken(data.accessToken),
           },
+        })
+        .then((res) => {
+          retryCounter.reset();
+
+          return res;
         });
-      }
-
-      if (statusCode > 299 || statusCode < 200) {
-        return Promise.reject(new Error(msg || "请求失败"));
-      }
-
-      return response;
     },
   },
 });

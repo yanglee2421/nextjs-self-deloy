@@ -18,9 +18,6 @@ const showLoading = computed(() => {
 
 watchEffect(() => {
   const userValue = toValue(user);
-
-  console.log(userValue);
-
   if (!userValue) return;
 
   router.replaceAll({

@@ -34,7 +34,7 @@ export class JWTService {
   constructor({
     accessTokenSecret = "default_access_token_secret",
     refreshTokenSecret = "default_refresh_token_secret",
-    accessExpiresIn = "15m",
+    accessExpiresIn = "30m",
     refreshExpiresIn = "7d",
     algorithm = "HS256",
   }: JwtConstructorOptions = {}) {
