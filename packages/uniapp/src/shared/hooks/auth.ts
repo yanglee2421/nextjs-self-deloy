@@ -48,10 +48,14 @@ export const useWhoami = () => {
     immediate: true,
     middleware: (_, next) => {
       const authToken = toValue(refreshToken);
-
       if (!authToken) return;
 
       return next();
+    },
+    retry: (error, ...args) => {
+      console.error(error, ...args);
+
+      return false;
     },
   });
 };
