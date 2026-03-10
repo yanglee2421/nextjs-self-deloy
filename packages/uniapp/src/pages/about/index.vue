@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import AuthWrapper from "@/shared/components/auth/AuthWrapper.vue";
-import { useAuthStore } from "@/shared/hooks/useAuthStore";
 
 definePage({
   name: "about",
@@ -9,8 +8,6 @@ definePage({
     navigationBarTitleText: "关于",
   },
 });
-
-const { setRefreshToken, setAccessToken } = useAuthStore();
 
 // 核心团队成员
 const coreTeam = [
@@ -165,17 +162,6 @@ function donate() {
           />
         </wd-cell-group>
       </demo-block>
-
-      <WdButton
-        @click="
-          () => {
-            setAccessToken('');
-            setRefreshToken('');
-          }
-        "
-      >
-        注销登录
-      </WdButton>
     </view>
   </AuthWrapper>
 </template>

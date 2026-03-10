@@ -92,6 +92,7 @@ export class ServiceContainer {
         process.env.ACCESS_TOKEN_SECRET || "default_access_token_secret",
       refreshTokenSecret:
         process.env.REFRESH_TOKEN_SECRET || "default_refresh_token_secret",
+      accessExpiresIn: 15,
     });
     const sessionCookieService = new SessionCookieService("sessionId");
     const cookieSessionService = new CookieSessionService(

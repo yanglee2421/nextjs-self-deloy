@@ -238,7 +238,10 @@ export class JWTSessionService {
 
     const { sessionId } = this.#JWTService.verifyRefreshJwt(token);
     const sessions = await this.#dbHelper.read(sessionId);
-    const session = ErrorService.atOneOrThrow(sessions);
+    const session = ErrorService.atOneOrThrow(
+      sessions,
+      () => new HttpError("SESSION_EXPIRED", 401),
+    );
 
     if (SessionDBService.isExpired(session)) {
       await this.#dbHelper.delete(sessionId);

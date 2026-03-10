@@ -41,7 +41,18 @@
       "name": "account",
       "layout": "tabbar",
       "style": {
-        "navigationBarTitleText": "账户"
+        "navigationBarTitleText": "账户",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/cabinet/index",
+      "type": "page",
+      "name": "cabinet",
+      "layout": "default",
+      "style": {
+        "navigationBarTitleText": "充电柜",
+        "navigationStyle": "custom"
       }
     },
     {
@@ -51,6 +62,16 @@
       "layout": "default",
       "style": {
         "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/organization/index",
+      "type": "page",
+      "name": "organization",
+      "layout": "default",
+      "style": {
+        "navigationBarTitleText": "组织",
         "navigationStyle": "custom"
       }
     },
@@ -257,11 +278,9 @@
         "pagePath": "pages/index/index"
       },
       // #endif
-      // #ifdef MP-WEIXIN || MP-WEIXIN
       {
         "pagePath": "pages/about/index"
       },
-      // #endif
       {
         "pagePath": "pages/account/index"
       }

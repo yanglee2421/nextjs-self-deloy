@@ -1,18 +1,38 @@
 <script lang="ts" setup>
-import { useAuthUser } from "@/shared/hooks/auth";
+const props = defineProps<{
+  user: unknown | null;
+}>();
 
 const router = useRouter();
-const user = useAuthUser();
 
-watchEffect(() => {
-  const userValue = toValue(user);
+watchEffect((onCleanup) => {
+  const userValue = toValue(props.user);
+
   if (userValue) return;
 
-  router.replaceAll({
-    name: "login",
-    animationType: "none",
+  const timeout = setInterval(async () => {
+    await router.replaceAll({
+      name: "login",
+      animationType: "none",
+    });
+
+    clearInterval(timeout);
+  }, 200);
+
+  onCleanup(() => {
+    clearInterval(timeout);
   });
 });
+</script>
+
+<script lang="ts">
+export default {
+  options: {
+    addGlobalClass: true,
+    virtualHost: true,
+    styleIsolation: "shared",
+  },
+};
 </script>
 
 <template>

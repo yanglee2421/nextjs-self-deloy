@@ -52,9 +52,6 @@ export default defineUniPages({
         pagePath: "pages/about/index",
       },
       {
-        pagePath: "pages/about/index",
-      },
-      {
         pagePath: "pages/account/index",
       },
     ],

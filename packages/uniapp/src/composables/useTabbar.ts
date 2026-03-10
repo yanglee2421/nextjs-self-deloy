@@ -8,8 +8,14 @@ export interface TabbarItem {
 
 const tabbarItems = ref<TabbarItem[]>([
   { name: "home", value: null, active: true, title: "首页", icon: "home" },
-  { name: "about", value: null, active: false, title: "关于", icon: "user" },
-  { name: "account", value: null, active: false, title: "账户", icon: "user" },
+  { name: "about", value: null, active: false, title: "扫码", icon: "qrcode" },
+  {
+    name: "account",
+    value: null,
+    active: false,
+    title: "个人资料",
+    icon: "user",
+  },
 ]);
 
 export function useTabbar() {

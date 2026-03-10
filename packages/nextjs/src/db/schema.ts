@@ -2,15 +2,17 @@ import { eq } from "drizzle-orm";
 import {
   boolean,
   decimal,
+  foreignKey,
   index,
   integer,
   pgEnum,
   pgTable,
   pgView,
+  primaryKey,
   QueryBuilder,
+  text,
   timestamp,
   uuid,
-  varchar,
 } from "drizzle-orm/pg-core";
 
 export type User = typeof userTable.$inferSelect;
@@ -33,7 +35,7 @@ export const socketStatusEnum = pgEnum("socket_status", [
   "fault",
   "maintenance",
 ]);
-export const chargingStatusEnum = pgEnum("charging_status", [
+export const cabinetStatusEnum = pgEnum("cabinet_status", [
   "available",
   "maintenance",
   "fault",
@@ -70,13 +72,17 @@ export const userFeedbackEnum = pgEnum("user_feedback_status", [
   "replied",
   "resolved",
 ]);
+export const ownershipTypeEnum = pgEnum("ownership_type", [
+  "organization",
+  "user",
+]);
 
 export const userTable = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  phone: varchar({ length: 20 }).notNull().unique(),
-  password: varchar({ length: 64 }),
-  nickname: varchar({ length: 50 }),
-  real_name: varchar({ length: 50 }),
+  phone: text().notNull().unique(),
+  password: text(),
+  nickname: text(),
+  real_name: text(),
   balance: decimal({ precision: 10, scale: 2 }).notNull().default("0.00"),
   status: boolean().notNull().default(true),
   create_time: timestamp({ withTimezone: true, mode: "string" })
@@ -86,6 +92,10 @@ export const userTable = pgTable("users", {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date().toISOString()),
+
+  subject_id: integer()
+    .notNull()
+    .references(() => ownerSubjectTable.id),
 });
 
 export const sessionTable = pgTable(
@@ -111,16 +121,16 @@ export const sessionTable = pgTable(
   ],
 );
 
-export const cabinetTable = pgTable("charging_cabinets", {
+export const cabinetTable = pgTable("cabinets", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  cabinet_code: varchar({ length: 30 }).notNull().unique(),
-  province: varchar({ length: 20 }),
-  city: varchar({ length: 20 }),
-  district: varchar({ length: 20 }),
-  detail_address: varchar({ length: 255 }),
+  cabinet_code: text().notNull().unique(),
+  province: text(),
+  city: text(),
+  district: text(),
+  detail_address: text(),
   longitude: decimal({ precision: 10, scale: 6 }),
   latitude: decimal({ precision: 10, scale: 6 }),
-  status: chargingStatusEnum().notNull().default("available"),
+  status: cabinetStatusEnum().notNull().default("available"),
   create_time: timestamp({ withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
@@ -131,18 +141,22 @@ export const cabinetTable = pgTable("charging_cabinets", {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date().toISOString()),
+
+  owner_subject_id: integer()
+    .notNull()
+    .references(() => ownerSubjectTable.id),
 });
 
-export const socketTable = pgTable("charging_sockets", {
+export const socketTable = pgTable("sockets", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  socket_code: varchar({ length: 30 }).notNull().unique(),
+  socket_code: text().notNull().unique(),
   socket_type: socketTypeEnum().notNull().default("slow"),
   rated_voltage: decimal({ precision: 5, scale: 1 }).notNull(),
   rated_current: decimal({ precision: 5, scale: 1 }).notNull(),
   rated_power: decimal({ precision: 5, scale: 1 }).notNull(),
   status: socketStatusEnum().notNull().default("available"),
   last_used_time: timestamp({ withTimezone: true, mode: "string" }),
-  fault_note: varchar({ length: 255 }),
+  fault_note: text(),
   create_time: timestamp({ withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
@@ -171,7 +185,7 @@ export const socketRunningRecordTable = pgTable("socket_running_records", {
   order_id: integer().references(() => orderTable.id),
 });
 
-export const orderTable = pgTable("charging_orders", {
+export const orderTable = pgTable("orders", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   order_status: orderStatusEnum().notNull().default("pending"),
   start_time: timestamp({ withTimezone: true, mode: "string" }),
@@ -200,7 +214,7 @@ export const paymentRecordTable = pgTable("payment_records", {
   payment_amount: decimal({ precision: 10, scale: 2 }),
   payment_type: paymentTypeEnum().notNull().default("charge_balance"),
   payment_status: paymentStatusEnum().notNull().default("pending"),
-  transaction_id: varchar({ length: 64 }),
+  transaction_id: text(),
   create_time: timestamp({ withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
@@ -214,7 +228,7 @@ export const paymentRecordTable = pgTable("payment_records", {
 export const deviceMaintenanceTable = pgTable("device_maintenance", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   type: deviceMaintenanceTypeEnum().notNull().default("fault_report"),
-  content: varchar({ length: 500 }),
+  content: text(),
   status: deviceMaintenanceStatusEnum().notNull().default("pending"),
   handle_time: timestamp({ withTimezone: true, mode: "string" }),
   create_time: timestamp({ withTimezone: true, mode: "string" })
@@ -230,9 +244,9 @@ export const deviceMaintenanceTable = pgTable("device_maintenance", {
 
 export const userFeedbackTable = pgTable("user_feedback", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  content: varchar({ length: 1000 }),
+  content: text(),
   status: userFeedbackEnum().notNull().default("pending"),
-  reply_content: varchar({ length: 1000 }),
+  reply_content: text(),
   create_time: timestamp({ withTimezone: true, mode: "string" })
     .notNull()
     .defaultNow(),
@@ -242,6 +256,72 @@ export const userFeedbackTable = pgTable("user_feedback", {
   socket_id: integer(),
   order_id: integer(),
 });
+
+export const organizationTable = pgTable(
+  "organizations",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    name: text().notNull().unique(),
+
+    parent_id: integer(),
+    subject_id: integer()
+      .notNull()
+      .references(() => ownerSubjectTable.id),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.parent_id],
+      foreignColumns: [table.id],
+    }),
+  ],
+);
+
+export const ownerSubjectTable = pgTable("owner_subjects", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  type: ownershipTypeEnum().notNull(),
+});
+
+export const roleTable = pgTable("roles", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: text().notNull().unique(),
+  description: text(),
+});
+
+export const userOrganizationRole = pgTable(
+  "user_organization_role",
+  {
+    user_id: integer()
+      .notNull()
+      .references(() => userTable.id),
+    org_id: integer()
+      .notNull()
+      .references(() => organizationTable.id),
+    role_id: integer()
+      .notNull()
+      .references(() => roleTable.id),
+  },
+  (table) => [
+    primaryKey({ columns: [table.user_id, table.org_id, table.role_id] }),
+  ],
+);
+
+export const userOrganizationCabinet = pgTable(
+  "user_organization_cabinet",
+  {
+    user_id: integer()
+      .notNull()
+      .references(() => userTable.id),
+    org_id: integer()
+      .notNull()
+      .references(() => organizationTable.id),
+    cabinet_id: integer()
+      .notNull()
+      .references(() => cabinetTable.id),
+  },
+  (table) => [
+    primaryKey({ columns: [table.user_id, table.org_id, table.cabinet_id] }),
+  ],
+);
 
 const qb = new QueryBuilder();
 

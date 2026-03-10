@@ -50,22 +50,34 @@ export class AuthService {
 
     const hashedPassword = await this.#hash.hashPassword(password);
 
-    const result = await this.#db
-      .insert(schema.userTable)
-      .values({
-        phone,
-        password: hashedPassword,
-      })
-      .returning({
-        id: schema.userTable.id,
-        phone: schema.userTable.phone,
-        balance: schema.userTable.balance,
-        create_time: schema.userTable.create_time,
-        real_name: schema.userTable.real_name,
-        status: schema.userTable.status,
-        update_time: schema.userTable.update_time,
-        nickname: schema.userTable.nickname,
-      });
+    const result = await this.#db.transaction(async (tx) => {
+      const [{ subject_id }] = await tx
+        .insert(schema.ownerSubjectTable)
+        .values({
+          type: "user",
+        })
+        .returning({
+          subject_id: schema.ownerSubjectTable.id,
+        });
+
+      return tx
+        .insert(schema.userTable)
+        .values({
+          phone,
+          password: hashedPassword,
+          subject_id,
+        })
+        .returning({
+          id: schema.userTable.id,
+          phone: schema.userTable.phone,
+          balance: schema.userTable.balance,
+          create_time: schema.userTable.create_time,
+          real_name: schema.userTable.real_name,
+          status: schema.userTable.status,
+          update_time: schema.userTable.update_time,
+          nickname: schema.userTable.nickname,
+        });
+    });
 
     return result;
   }

@@ -34,14 +34,18 @@ export const useWhoami = () => {
       return next();
     },
     retry: (error) => {
-      return !Object.is(Reflect.get(Object(error), "statusCode"), 401);
+      const canRetry = !Object.is(
+        Reflect.get(Object(error), "statusCode"),
+        401,
+      );
+
+      return canRetry;
     },
   });
 };
 
-export const useAuthUser = () => {
+export const useAuthUser = (data: Ref<unknown | null>) => {
   const { refreshToken } = storeToRefs(useAuthStore());
-  const { data } = useWhoami();
 
   return computed(() => {
     const refreshTokenValue = toValue(refreshToken);

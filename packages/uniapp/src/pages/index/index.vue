@@ -39,39 +39,34 @@ function navigateTo(name: string) {
 }
 
 // 处理主题色选择
-function handleThemeColorSelect(option: any) {
+const handleThemeColorSelect = (option: any) => {
   selectThemeColor(option);
-}
-
-function openUrl(url: string) {
-  window.open(url, "_blank");
-}
+};
 </script>
 
 <template>
   <AuthWrapper>
     <view class="box-border py-3">
       <view
-        class="rounded-3 mx-3 box-border bg-white px-4 py-6 text-center dark:bg-[var(--wot-dark-background2)]"
+        class="rounded-3 mx-3 box-border bg-white p-4 text-center dark:bg-[var(--wot-dark-background2)]"
       >
         <text
-          class="text-5 mb-3 block text-left font-bold text-gray-800 dark:text-gray-200"
+          class="text-5 mb-.5 block text-left font-bold text-gray-800 dark:text-gray-200"
         >
-          Yang Lee Wot Starter
+          紫云充电
         </text>
         <text
-          class="text-30rpx mb-3 block text-left leading-relaxed text-gray-600 dark:text-gray-300"
+          class="text-30rpx mb-.5 block text-left leading-relaxed text-gray-600 dark:text-gray-300"
         >
-          ⚡️ 基于 vitesse-uni-app 由 vite & uni-app 驱动的、深度整合 Wot UI
-          组件库的快速启动模板
+          ⚡️
+          这是一个充电柜管理系统，主要用于管理和监控充电柜的状态、交易记录和用户信息。
         </text>
         <text
           class="text-3 block text-left leading-relaxed text-gray-400 dark:text-gray-400"
         >
-          背靠 Uni Helper、Wot UI 团队，告别 HBuilderX ，拥抱现代前端开发工具链
+          &copy; 2026 紫云充电团队
         </text>
       </view>
-
       <demo-block title="基础设置" transparent>
         <wd-cell-group border custom-class="rounded-2! overflow-hidden">
           <wd-cell title="暗黑模式">
@@ -93,36 +88,24 @@ function openUrl(url: string) {
           </wd-cell>
         </wd-cell-group>
       </demo-block>
-
       <demo-block title="工具链介绍" transparent>
-        <wd-cell-group border custom-class="rounded-2! overflow-hidden">
+        <wd-cell-group custom-class="rounded-2! overflow-hidden border">
+          <wd-cell title="🧠 充电柜" is-link @click="navigateTo('cabinet')" />
           <wd-cell
-            title="🧩 WotUI组件库"
+            title="🧩 组织"
             is-link
-            @click="openUrl('https://wot-ui.cn/')"
+            @click="navigateTo('organization')"
           />
-          <wd-cell
-            title="🧠 Agent Skills"
-            is-link
-            @click="navigateTo('skills')"
-          />
-
-          <wd-cell
-            title="🚦 Router 路由管理"
-            is-link
-            @click="navigateTo('router')"
-          />
+          <wd-cell title="📊 实时状态" is-link @click="navigateTo('echarts')" />
+          <wd-cell title="✨ 关于我们" is-link @click="navigateTo('styles')" />
+          <wd-cell title="🚦 router" is-link @click="navigateTo('router')" />
           <wd-cell
             title="🌐 Alova 网络请求"
             is-link
             @click="navigateTo('request')"
           />
           <wd-cell title="🎨 Icon 图标" is-link @click="navigateTo('icon')" />
-          <wd-cell
-            title="✨ Unocss 原子化"
-            is-link
-            @click="navigateTo('styles')"
-          />
+
           <wd-cell
             title="🍍 Pinia 持久化"
             is-link
@@ -147,11 +130,6 @@ function openUrl(url: string) {
             title="🦾  uni-ku/root"
             is-link
             @click="navigateTo('root')"
-          />
-          <wd-cell
-            title="📊 uni-echarts"
-            is-link
-            @click="navigateTo('echarts')"
           />
         </wd-cell-group>
       </demo-block>

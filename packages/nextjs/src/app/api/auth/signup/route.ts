@@ -11,10 +11,10 @@ export const POST = RouteHelper.instance.createHandler(
   async (helper, request: Request) => {
     const requestBody = await request.json();
     const { phone, password } = signupSchema.parse(requestBody);
-    const users = await helper.authHelper.register(phone, password);
+    const users = await helper.authService.register(phone, password);
     const user = ErrorHelper.atOneOrThrow(users);
-    const accessToken = helper.jwtHelper.signAccessJwt({ userId: user.id });
-    const refreshToken = await helper.jwtSessions.open(user.id);
+    const accessToken = helper.jwtService.signAccessJwt({ userId: user.id });
+    const refreshToken = await helper.jwtSessionService.open(user.id);
     const result = { accessToken, refreshToken, userId: user.id };
 
     return result;
