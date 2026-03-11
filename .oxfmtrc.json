@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "sortTailwindcss": {
+    "preserveWhitespace": false,
+    "preserveDuplicates": false,
+    "attributes": [":class", "custom-class", ":custom-class", "customClass", ":customClass"],
+    "functions": ["clsx", "cn", "cva", "tw"],
+  },
+  "sortImports": {
+    "newlinesBetween": false,
+    "order": "asc",
+    "groups": [["side_effect", "style", "import"]],
+  },
+}

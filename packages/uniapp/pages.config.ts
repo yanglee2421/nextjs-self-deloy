@@ -49,7 +49,7 @@ export default defineUniPages({
         pagePath: "pages/index/index",
       },
       {
-        pagePath: "pages/about/index",
+        pagePath: "pages/inbox/index",
       },
       {
         pagePath: "pages/account/index",

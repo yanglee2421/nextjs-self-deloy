@@ -1,63 +1,25 @@
 {
-  // Disable the default formatter, use eslint instead
-  // "prettier.enable": false,
-  "editor.formatOnSave": true,
-
   // Auto fix
   "editor.codeActionsOnSave": {
-    // "source.organizeImports": "explicit"
-    // "source.fixAll": "explicit",
-    // "source.sortImports": "explicit"
+    "source.fixAll.oxc": "explicit",
   },
-
-  // Silent the stylistic rules in you IDE, but still auto fix them
-  "eslint.rules.customizations": [
-    { "rule": "style/*", "severity": "off", "fixable": false },
-    { "rule": "format/*", "severity": "off", "fixable": false },
-    { "rule": "*-indent", "severity": "off", "fixable": false },
-    { "rule": "*-spacing", "severity": "off", "fixable": false },
-    { "rule": "*-spaces", "severity": "off", "fixable": false },
-    { "rule": "*-order", "severity": "off", "fixable": false },
-    { "rule": "*-dangle", "severity": "off", "fixable": false },
-    { "rule": "*-newline", "severity": "off", "fixable": false },
-    { "rule": "*quotes", "severity": "off", "fixable": false },
-    { "rule": "*semi", "severity": "off", "fixable": false }
-  ],
-
-  // Enable eslint for all supported languages
-  "eslint.validate": [
-    "javascript",
-    "javascriptreact",
-    "typescript",
-    "typescriptreact",
-    "vue",
-    "html",
-    "markdown",
-    "json",
-    "jsonc",
-    "yaml",
-    "toml",
-    "xml",
-    "gql",
-    "graphql",
-    "astro",
-    "svelte",
-    "css",
-    "less",
-    "scss",
-    "pcss",
-    "postcss"
-  ],
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
 
   // Enable file nesting
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
-    "vite.config.*": "pages.config.*, manifest.config.*, uno.config.*, volar.config.*, *.env, .env.*"
+    "vite.config.*": "pages.config.*, manifest.config.*, uno.config.*, volar.config.*, *.env, .env.*",
   },
 
   // Associate JSON files with comments as JSONC
   "files.associations": {
     "**/pages.json": "jsonc",
-    "**/manifest.json": "jsonc"
-  }
+    "**/manifest.json": "jsonc",
+  },
+
+  "js/ts.experimental.useTsgo": false,
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+  },
 }

@@ -1,42 +1,23 @@
 <script lang="ts" setup>
+import NavigateToLogin from './NavigateToLogin.vue'
+
 const props = defineProps<{
-  user: unknown | null;
-}>();
-
-const router = useRouter();
-
-watchEffect((onCleanup) => {
-  const userValue = toValue(props.user);
-
-  if (userValue) return;
-
-  const timeout = setInterval(async () => {
-    await router.replaceAll({
-      name: "login",
-      animationType: "none",
-    });
-
-    clearInterval(timeout);
-  }, 200);
-
-  onCleanup(() => {
-    clearInterval(timeout);
-  });
-});
+  shouldPass: boolean
+}>()
 </script>
-
 <script lang="ts">
 export default {
   options: {
     addGlobalClass: true,
     virtualHost: true,
-    styleIsolation: "shared",
+    styleIsolation: 'shared',
   },
-};
+}
 </script>
 
 <template>
-  <slot></slot>
+  <slot v-if="shouldPass"></slot>
+  <NavigateToLogin v-else :shouldPass="shouldPass" />
 </template>
 
 <style scoped></style>

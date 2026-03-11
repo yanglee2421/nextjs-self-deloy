@@ -1,17 +1,17 @@
-"use client";
+'use client'
 
-import { ModeToggle } from "@/components/theme";
-import { Button } from "@/components/ui/button";
-import { Home } from "lucide-react";
-import { Metadata } from "next";
-import Link from "next/link";
+import { ModeToggle } from '@/components/theme'
+import { Button } from '@/components/ui/button'
+import { Home } from 'lucide-react'
+import type { Metadata } from 'next'
+import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: "500 - 紫云充电",
-  description: "服务器遇到错误",
-};
+  title: '500 - 紫云充电',
+  description: '服务器遇到错误',
+}
 
-export default function Error() {
+export default function RootErrorBoundary() {
   return (
     <div className="flex h-dvh flex-col">
       <header className="sticky inset-x-0 top-0 flex h-16 items-center border-b px-4">
@@ -27,7 +27,7 @@ export default function Error() {
             服务器遇到错误
           </h2>
           <div className="p-2">
-            <Button size={"lg"} asChild>
+            <Button size={'lg'} asChild>
               <Link href="/">
                 <Home />
                 回到首页
@@ -42,5 +42,5 @@ export default function Error() {
         </footer>
       </section>
     </div>
-  );
+  )
 }

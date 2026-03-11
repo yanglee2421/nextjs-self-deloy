@@ -1,11 +1,11 @@
 <script lang="ts" setup>
 definePage({
-  name: "cabinet",
-  layout: "default",
-  style: {
-    navigationBarTitleText: "充电柜",
-    navigationStyle: "custom",
-  },
+	name: "cabinet",
+	layout: "default",
+	style: {
+		navigationBarTitleText: "充电柜",
+		navigationStyle: "custom",
+	},
 });
 </script>
 

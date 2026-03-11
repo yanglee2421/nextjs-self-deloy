@@ -56,6 +56,15 @@
       }
     },
     {
+      "path": "pages/inbox/index",
+      "type": "page",
+      "name": "inbox",
+      "layout": "tabbar",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
       "path": "pages/login/index",
       "type": "page",
       "name": "login",
@@ -279,7 +288,7 @@
       },
       // #endif
       {
-        "pagePath": "pages/about/index"
+        "pagePath": "pages/inbox/index"
       },
       {
         "pagePath": "pages/account/index"
