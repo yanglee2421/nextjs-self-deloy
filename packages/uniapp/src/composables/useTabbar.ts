@@ -8,7 +8,7 @@ export interface TabbarItem {
 
 const tabbarItems = ref<TabbarItem[]>([
   { name: "home", value: null, active: true, title: "首页", icon: "home" },
-  { name: "inbox", value: null, active: false, title: "信箱", icon: "evaluation" },
+  { name: "cabinet", value: null, active: false, title: "电仓", icon: "app" },
   {
     name: "account",
     value: null,

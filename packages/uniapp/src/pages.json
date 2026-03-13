@@ -2,14 +2,14 @@
   "globalStyle": {
     "navigationBarBackgroundColor": "@navBgColor",
     "navigationBarTextStyle": "@navTxtStyle",
-    "navigationBarTitleText": "Wot Starter",
+    "navigationBarTitleText": "紫云电仓",
     "backgroundColor": "@bgColor",
     "backgroundTextStyle": "@bgTxtStyle",
     "backgroundColorTop": "@bgColorTop",
     "backgroundColorBottom": "@bgColorBottom",
     "enablePullDownRefresh": false,
     "onReachBottomDistance": 50,
-    "animationType": "pop-in",
+    "animationType": "none",
     "animationDuration": 300
   },
   "pages": [
@@ -49,9 +49,29 @@
       "path": "pages/cabinet/index",
       "type": "page",
       "name": "cabinet",
-      "layout": "default",
+      "layout": "tabbar",
       "style": {
         "navigationBarTitleText": "充电柜",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/cabinet-cell/index",
+      "type": "page",
+      "name": "cabinet-cell",
+      "layout": "default",
+      "style": {
+        "navigationBarTitleText": "充电仓",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/cabinet-cell-detail/index",
+      "type": "page",
+      "name": "cabinet-cell-detail",
+      "layout": "default",
+      "style": {
+        "navigationBarTitleText": "充电仓",
         "navigationStyle": "custom"
       }
     },
@@ -91,6 +111,16 @@
       "layout": "default",
       "style": {
         "navigationBarTitleText": "注册",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/socket/index",
+      "type": "page",
+      "name": "socket",
+      "layout": "default",
+      "style": {
+        "navigationBarTitleText": "充电插座",
         "navigationStyle": "custom"
       }
     }
@@ -288,7 +318,7 @@
       },
       // #endif
       {
-        "pagePath": "pages/inbox/index"
+        "pagePath": "pages/cabinet/index"
       },
       {
         "pagePath": "pages/account/index"

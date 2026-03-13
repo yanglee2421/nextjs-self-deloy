@@ -15,7 +15,7 @@ export default defineUniPages({
     // 导航栏配置
     navigationBarBackgroundColor: "@navBgColor",
     navigationBarTextStyle: "@navTxtStyle",
-    navigationBarTitleText: "Wot Starter",
+    navigationBarTitleText: "紫云电仓",
     // navigationStyle: 'custom',
 
     // 页面背景配置
@@ -29,7 +29,7 @@ export default defineUniPages({
     onReachBottomDistance: 50,
 
     // 动画配置
-    animationType: "pop-in",
+    animationType: "none",
     animationDuration: 300,
   },
   tabBar: {
@@ -49,7 +49,7 @@ export default defineUniPages({
         pagePath: "pages/index/index",
       },
       {
-        pagePath: "pages/inbox/index",
+        pagePath: "pages/cabinet/index",
       },
       {
         pagePath: "pages/account/index",

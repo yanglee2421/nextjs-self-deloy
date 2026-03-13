@@ -12,29 +12,22 @@ definePage({
   <view>
     <wd-navbar title="信箱" fixed placeholder safe-area-inset-top />
     <!-- 头部介绍 -->
-    <view class="mx-3 mb-3">
+    <view class="m-3">
       <view class="rounded-3 bg-white px-5 py-8 text-center dark:bg-[var(--wot-dark-background2)]">
-        <view class="text-10 mb-3"> 🙄 </view>
+        <view class="text-10 mb-3"> ⚡ </view>
         <view class="text-6 mb-2 font-bold text-gray-800 dark:text-[var(--wot-dark-color)]">
-          已登录
+          我的充电柜
         </view>
         <view
           class="text-3.5 mb-2 leading-relaxed text-gray-600 dark:text-[var(--wot-dark-color2)]"
         >
-          系统检测到登录已成功
+          此处显示个人管理及组织中分配给本人的充电柜
         </view>
         <view class="text-3 text-gray-500 dark:text-[var(--wot-dark-color2)]">
           🚧 但也许是自动跳转出了些问题，请通过下方的按钮前往首页
         </view>
       </view>
     </view>
-
-    <view class="mx-3">
-      <view class="rounded-3 bg-white p-3 shadow-sm dark:bg-[var(--wot-dark-background2)]">
-        <wd-button icon="home" size="large" block custom-class="ss !rounded">前往首页</wd-button>
-      </view>
-    </view>
-
     <!-- 注意事项 -->
     <demo-block title="注意事项" transparent>
       <view class="space-y-3">

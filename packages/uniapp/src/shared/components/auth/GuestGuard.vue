@@ -1,9 +1,11 @@
 <script lang="ts" setup>
-import NavigateToHome from './NavigateToHome.vue'
+import NavigateToHome from "./NavigateToHome.vue";
 
 const props = defineProps<{
-  shouldPass: boolean
-}>()
+  shouldPass: boolean;
+}>();
+
+console.log("props.shouldPass", props.shouldPass);
 </script>
 
 <script lang="ts">
@@ -11,9 +13,9 @@ export default {
   options: {
     addGlobalClass: true,
     virtualHost: true,
-    styleIsolation: 'shared',
+    styleIsolation: "shared",
   },
-}
+};
 </script>
 
 <template>

@@ -1,9 +1,9 @@
 {
   // Auto fix
   "editor.codeActionsOnSave": {
-    "source.fixAll.oxc": "explicit",
+    "source.organizeImports": "explicit",
   },
-  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
 
   // Enable file nesting
@@ -19,7 +19,7 @@
   },
 
   "js/ts.experimental.useTsgo": false,
-  "[jsonc]": {
-    "editor.defaultFormatter": "oxc.oxc-vscode",
+  "[vue]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
 }

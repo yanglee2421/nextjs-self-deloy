@@ -1,18 +1,20 @@
 <script lang="ts" setup>
-import NavigateToLogin from './NavigateToLogin.vue'
+import NavigateToLogin from "./NavigateToLogin.vue";
 
 const props = defineProps<{
-  shouldPass: boolean
-}>()
+  shouldPass: boolean;
+}>();
+
+console.log("props.shouldPass", props.shouldPass);
 </script>
 <script lang="ts">
 export default {
   options: {
     addGlobalClass: true,
     virtualHost: true,
-    styleIsolation: 'shared',
+    styleIsolation: "shared",
   },
-}
+};
 </script>
 
 <template>
