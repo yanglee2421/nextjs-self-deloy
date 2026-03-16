@@ -1,5 +1,32 @@
 <script setup lang="ts">
-onLaunch(() => {})
+import { WHOAMI_DATA, WHOAMI_LOADING } from "@/shared/instances/symbol";
+import { useWhoami } from "./shared/hooks/auth";
+import { useAuthStore } from "./shared/hooks/useAuthStore";
+
+onLaunch(() => {});
+const { data, loading } = useWhoami();
+const store = useAuthStore();
+
+const showLoading = computed(() => {
+  const refreshToken = store.refreshToken;
+  const loadingValue = toValue(loading);
+
+  if (!refreshToken) return false;
+
+  return loadingValue;
+});
+
+const hasUser = computed(() => {
+  const refreshToken = store.refreshToken;
+  const dataValue = toValue(data);
+
+  if (!refreshToken) return false;
+
+  return !!dataValue;
+});
+
+provide(WHOAMI_DATA, hasUser);
+provide(WHOAMI_LOADING, showLoading);
 </script>
 
 <style lang="scss">

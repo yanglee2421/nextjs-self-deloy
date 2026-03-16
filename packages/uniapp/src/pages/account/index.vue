@@ -39,8 +39,8 @@ const handleLogout = () => {
         <WdButton icon="qrcode" @click="handleScanQRCode" size="large"
           >扫码</WdButton
         >
-        <WdButton @click="handleLogout" size="large" type="error"
-          >注销登录</WdButton
+        <WdButton @click="handleLogout" size="large" type="error" icon="logout"
+          >退出账户</WdButton
         >
       </view>
     </view>

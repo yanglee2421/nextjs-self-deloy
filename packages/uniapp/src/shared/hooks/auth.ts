@@ -1,7 +1,7 @@
 import { httpClient } from "@/shared/httpClient";
 import { setCache } from "alova";
 import { useRetriableRequest } from "alova/client";
-import { storeToRefs } from "pinia";
+import { RetryCounter } from "../factories/RetryCounter";
 import { useAuthStore } from "./useAuthStore";
 
 interface LoginResponse {
@@ -23,40 +23,30 @@ const createMeAlovaInstance = () => {
 };
 
 export const useWhoami = () => {
-  const { refreshToken } = storeToRefs(useAuthStore());
+  const retryCounter = new RetryCounter(1);
 
-  return useRetriableRequest(createMeAlovaInstance, {
+  const result = useRetriableRequest(createMeAlovaInstance, {
     immediate: true,
-    middleware: (_, next) => {
-      const authToken = toValue(refreshToken);
-      if (!authToken) return;
-
-      return next();
-    },
     retry: (error) => {
-      const canRetry = !Object.is(
-        Reflect.get(Object(error), "statusCode"),
-        401,
-      );
+      const statusCode = Reflect.get(Object(error), "statusCode");
 
-      return canRetry;
+      if (Object.is(statusCode, 401)) {
+        return false;
+      }
+
+      return retryCounter.canRetry();
     },
   });
-};
 
-export const useAuthUser = (data: Ref<unknown | null>) => {
-  const { refreshToken } = storeToRefs(useAuthStore());
-
-  return computed(() => {
-    const refreshTokenValue = toValue(refreshToken);
-    const dataValue = toValue(data);
-
-    if (!refreshTokenValue) {
-      return null;
-    }
-
-    return dataValue;
+  result.onRetry(() => {
+    retryCounter.increment();
   });
+
+  result.onSuccess(() => {
+    retryCounter.reset();
+  });
+
+  return result;
 };
 
 export const useLogin = (formValues: { phone: string; password: string }) => {

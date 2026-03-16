@@ -1,7 +1,7 @@
 {
   // Auto fix
   "editor.codeActionsOnSave": {
-    "source.organizeImports": "explicit",
+    "source.organizeImports": "explicit"
   },
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
@@ -9,17 +9,17 @@
   // Enable file nesting
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
-    "vite.config.*": "pages.config.*, manifest.config.*, uno.config.*, volar.config.*, *.env, .env.*",
+    "vite.config.*": "pages.config.*, manifest.config.*, uno.config.*, volar.config.*, *.env, .env.*"
   },
 
   // Associate JSON files with comments as JSONC
   "files.associations": {
     "**/pages.json": "jsonc",
-    "**/manifest.json": "jsonc",
+    "**/manifest.json": "jsonc"
   },
 
-  "js/ts.experimental.useTsgo": false,
+  "js/ts.experimental.useTsgo": true,
   "[vue]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
-  },
+  }
 }

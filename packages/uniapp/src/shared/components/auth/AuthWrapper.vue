@@ -1,27 +1,10 @@
 <script lang="ts" setup>
-import { useAuthUser, useWhoami } from "@/shared/hooks/auth";
-import { useAuthStore } from "@/shared/hooks/useAuthStore";
+import { WHOAMI_DATA, WHOAMI_LOADING } from "@/shared/instances/symbol";
 import AuthGuard from "./AuthGuard.vue";
 import LoadingWrapper from "./LoadingWrapper.vue";
 
-const { loading, data } = useWhoami();
-const { refreshToken } = storeToRefs(useAuthStore());
-const user = useAuthUser(data);
-
-const showLoading = computed(() => {
-  const loadingValue = toValue(loading);
-  const refreshTokenValue = toValue(refreshToken);
-
-  if (!refreshTokenValue) return false;
-
-  return loadingValue;
-});
-
-const shouldPass = computed(() => {
-  const userValue = unref(user);
-
-  return !!userValue;
-});
+const hasUser = inject(WHOAMI_DATA);
+const loading = inject(WHOAMI_LOADING);
 </script>
 <script lang="ts">
 export default {
@@ -34,8 +17,8 @@ export default {
 </script>
 
 <template>
-  <LoadingWrapper :loading="showLoading">
-    <AuthGuard :should-pass="shouldPass">
+  <LoadingWrapper :loading="!!loading">
+    <AuthGuard :should-pass="!!hasUser">
       <slot></slot>
     </AuthGuard>
   </LoadingWrapper>
