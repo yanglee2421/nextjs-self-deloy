@@ -116,19 +116,28 @@ const option = ref<EChartsOption>({
 
 const dataList = reactive([
   {
-    name: "赵云",
-    school: "武汉市阳逻妇幼保健学院",
-    major: "计算机科学与技术专业",
+    startTime: "2024-05-20 14:30",
+    status: "充电中",
+    duration: "45分钟",
+    power: "2.1kWh",
   },
   {
-    name: "孔明",
-    school: "武汉市阳逻卧龙学院",
-    major: "计算机科学与技术专业",
+    startTime: "2024-05-20 09:15",
+    status: "已完成",
+    duration: "1小时20分",
+    power: "5.8kWh",
   },
   {
-    name: "刘备",
-    school: "武汉市阳逻编织学院",
-    major: "计算机科学与技术专业",
+    startTime: "2024-05-19 18:40",
+    status: "已完成",
+    duration: "3小时10分",
+    power: "12.5kWh",
+  },
+  {
+    startTime: "2024-05-19 10:20",
+    status: "异常中断",
+    duration: "5分钟",
+    power: "0.1kWh",
   },
 ]);
 
@@ -147,34 +156,38 @@ const handleBack = () => {
       left-arrow
       @click-left="handleBack"
     />
+    <!-- 头部描述 -->
     <view class="flex flex-col gap-3 p-3">
       <view class="rounded-3 bg-white px-5 py-8 text-center dark:bg-[var(--wot-dark-background2)]">
-        <view class="text-10 mb-3"> 🔌 </view>
+        <view class="text-10 mb-3"> ⚡ </view>
         <view class="text-6 mb-2 font-bold text-gray-800 dark:text-[var(--wot-dark-color)]">
-          插座详情
+          充电接口详情
         </view>
         <view
           class="text-3.5 mb-2 leading-relaxed text-gray-600 dark:text-[var(--wot-dark-color2)]"
         >
-          实时监控当前仓室各插座运行状态与电池信息
+          实时监控充电终端运行状态与详细充电进程
         </view>
         <view class="text-3 text-gray-500 dark:text-[var(--wot-dark-color2)]">
-          🔌 插座: 12 &nbsp;|&nbsp; ⚡ 当前负载: 45A
+          🔌 接口编号: A01 &nbsp;|&nbsp; ⚡ 实时功率: 7.2kW
         </view>
       </view>
+      <!-- 图表 -->
       <view class="rounded-3 bg-white text-center dark:bg-[var(--wot-dark-background2)]">
         <view class="text-4 p-2 font-bold text-gray-800 dark:text-[var(--wot-dark-color)]">
           实时状态
         </view>
         <uni-echarts :option="option" custom-class="h-240px" />
       </view>
+      <!-- 表格 -->
       <view
-        class="overflow-hidden rounded border-0 border-r border-solid border-[var(--wot-table-border-color,_#ececec)]"
+        class="rounded-3 overflow-hidden border-0 border-r border-solid border-[var(--wot-table-border-color,_#ececec)]"
       >
         <wd-table :data="dataList" :height="400">
-          <wd-table-col prop="name" label="姓名" width="100"></wd-table-col>
-          <wd-table-col prop="school" label="求学之所" width="200"></wd-table-col>
-          <wd-table-col prop="major" label="专业" width="200"></wd-table-col>
+          <wd-table-col prop="startTime" label="开始时间" width="140"></wd-table-col>
+          <wd-table-col prop="status" label="状态" width="100"></wd-table-col>
+          <wd-table-col prop="duration" label="充电时长" width="120"></wd-table-col>
+          <wd-table-col prop="power" label="充电电量" width="100"></wd-table-col>
         </wd-table>
       </view>
     </view>
