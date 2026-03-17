@@ -14,6 +14,7 @@
   "git.enableSmartCommit": true,
 
   "workbench.iconTheme": "vscode-icons",
+  "prettier.enable": false,
 
   // Enable file nesting
   "explorer.fileNesting.enabled": true,
@@ -27,11 +28,14 @@
     "**/manifest.json": "jsonc",
   },
 
-  "js/ts.experimental.useTsgo": true,
+  "js/ts.experimental.useTsgo": false,
   "[vue]": {
     "editor.defaultFormatter": "oxc.oxc-vscode",
   },
   "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+  },
+  "[typescript]": {
     "editor.defaultFormatter": "oxc.oxc-vscode",
   },
 }
