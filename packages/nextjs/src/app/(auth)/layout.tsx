@@ -1,22 +1,22 @@
 import { DashboardLayout } from '@/components/layout/dashboard'
-import { ErrorService } from '@/shared/error'
-import { RouteHelper } from '@/shared/server'
-import { NavigateService } from '@/shared/server/navigate'
+import { NavigateService } from '@/shared/factories/services/navigate'
+import { atOneOrThrow } from '@/shared/functions/array'
+import { serviceContainer } from '@/shared/instances/service'
 import React from 'react'
 
-const { cookieSessionService, userService } = RouteHelper.instance
+const { session, user:userService } = serviceContainer
 
 export default async function AuthLayout(props: React.PropsWithChildren) {
   let userId
 
   try {
-    ;({ user_id: userId } = await cookieSessionService.verifySession(true))
+    ;({ user_id: userId } = await session.cookieVerifySession(true))
   } catch {
     NavigateService.navigateToLogin()
   }
 
   const users = await userService.read(userId)
-  const user = ErrorService.atOneOrThrow(users, NavigateService.navigateToLogin)
+  const user = atOneOrThrow(users, NavigateService.navigateToLogin)
 
   return <DashboardLayout user={user}>{props.children}</DashboardLayout>
 }

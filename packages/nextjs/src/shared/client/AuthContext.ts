@@ -1,4 +1,4 @@
-import { UserView } from "@/db/schema";
+import type { UserView } from "@/db/schema";
 import React from "react";
 
 type AuthContextType = {

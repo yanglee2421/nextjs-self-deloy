@@ -2,6 +2,7 @@
   // Auto fix
   "editor.codeActionsOnSave": {
     "source.organizeImports": "explicit",
+    "source.fixAll.oxc": "explicit",
   },
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
@@ -14,6 +15,7 @@
   "git.enableSmartCommit": true,
 
   "workbench.iconTheme": "vscode-icons",
+  "workbench.colorTheme": "Dark Modern",
   "prettier.enable": false,
 
   // Enable file nesting
@@ -36,6 +38,9 @@
     "editor.defaultFormatter": "oxc.oxc-vscode",
   },
   "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+  },
+  "[typescriptreact]": {
     "editor.defaultFormatter": "oxc.oxc-vscode",
   },
 }

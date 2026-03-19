@@ -1,11 +1,11 @@
 import * as schema from "@/db/schema";
-import { ServiceContainer } from "@/shared/server";
+import { serviceContainer } from "@/shared/instances/service";
 import * as sql from "drizzle-orm";
 import React from "react";
 import { Dashboard } from "./Dashboard";
 
 export default async function Home() {
-  const database = ServiceContainer.instance.db;
+  const database = serviceContainer.db;
 
   const [{ userCount }] = await database
     .select({

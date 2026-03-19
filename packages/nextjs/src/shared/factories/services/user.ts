@@ -1,7 +1,7 @@
-import { type DB } from "@/db";
+import type { DB } from "@/db";
 import * as schema from "@/db/schema";
+import type { Hash } from "@/shared/factories/services/hash";
 import * as sql from "drizzle-orm";
-import { Hash } from "./hash";
 
 type GetUsersParams = {
   pageIndex: number;
@@ -48,22 +48,14 @@ export class UserService {
         nickname: schema.userTable.nickname,
       })
       .from(schema.userTable)
-      .where(
-        sql.and(
-          phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
-        ),
-      )
+      .where(sql.and(phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined))
       .offset(pageIndex * pageSize)
       .limit(pageSize);
 
     const records = await this.#db
       .select({ count: sql.count() })
       .from(schema.userTable)
-      .where(
-        sql.and(
-          phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined,
-        ),
-      )
+      .where(sql.and(phone ? sql.ilike(schema.userTable.phone, `%${phone}%`) : undefined))
       .limit(1);
 
     const total = records.at(0)?.count || 0;
@@ -105,6 +97,13 @@ export class UserService {
       password = await this.#hash.hashPassword(params.password);
     }
 
+    const [{ id: subject_id }] = await this.#db
+      .insert(schema.ownerSubjectTable)
+      .values({
+        type: "user",
+      })
+      .returning();
+
     const rows = await this.#db
       .insert(schema.userTable)
       .values({
@@ -113,6 +112,7 @@ export class UserService {
         real_name: params.real_name,
         nickname: params.nickname,
         status: params.status,
+        subject_id,
       })
       .returning({
         id: schema.userTable.id,
@@ -129,19 +129,16 @@ export class UserService {
   }
 
   delete(id: number) {
-    return this.#db
-      .delete(schema.userTable)
-      .where(sql.eq(schema.userTable.id, id))
-      .returning({
-        id: schema.userTable.id,
-        phone: schema.userTable.phone,
-        balance: schema.userTable.balance,
-        create_time: schema.userTable.create_time,
-        real_name: schema.userTable.real_name,
-        status: schema.userTable.status,
-        update_time: schema.userTable.update_time,
-        nickname: schema.userTable.nickname,
-      });
+    return this.#db.delete(schema.userTable).where(sql.eq(schema.userTable.id, id)).returning({
+      id: schema.userTable.id,
+      phone: schema.userTable.phone,
+      balance: schema.userTable.balance,
+      create_time: schema.userTable.create_time,
+      real_name: schema.userTable.real_name,
+      status: schema.userTable.status,
+      update_time: schema.userTable.update_time,
+      nickname: schema.userTable.nickname,
+    });
   }
 
   update(id: number, params: UpdateUserParams) {

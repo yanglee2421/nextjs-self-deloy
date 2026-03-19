@@ -1,19 +1,19 @@
 import { type DB } from "@/db";
 import * as schema from "@/db/schema";
-import { Hash } from "@/shared/server/hash";
+import type { Hash } from "@/shared/factories/services/hash";
 import * as sql from "drizzle-orm";
 
 export class AuthService {
-  #hash: Hash;
-  #db: DB;
+  private hash: Hash;
+  private db: DB;
 
   constructor(hash: Hash, db: DB) {
-    this.#db = db;
-    this.#hash = hash;
+    this.db = db;
+    this.hash = hash;
   }
 
   async login(phone: string, password: string) {
-    const [user] = await this.#db
+    const [user] = await this.db
       .select()
       .from(schema.userTable)
       .where(sql.eq(schema.userTable.phone, phone))
@@ -27,10 +27,7 @@ export class AuthService {
       throw new Error("用户没有设置密码,不能使用密码登录", { cause: 422 });
     }
 
-    const isCompared = await this.#hash.comparePassword(
-      password,
-      user.password,
-    );
+    const isCompared = await this.hash.comparePassword(password, user.password);
 
     if (!isCompared) {
       throw new Error("手机号或密码错误", { cause: 422 });
@@ -40,17 +37,19 @@ export class AuthService {
   }
 
   async register(phone: string, password: string) {
-    const [existingUser] = await this.#db
+    const [existingUser] = await this.db
       .select({ id: schema.userTable.id, phone: schema.userTable.phone })
       .from(schema.userTable)
       .where(sql.eq(schema.userTable.phone, phone))
       .limit(1);
 
-    if (existingUser) throw new Error("手机号已被注册", { cause: 422 });
+    if (existingUser) {
+      throw new Error("手机号已被注册", { cause: 422 });
+    }
 
-    const hashedPassword = await this.#hash.hashPassword(password);
+    const hashedPassword = await this.hash.hashPassword(password);
 
-    const result = await this.#db.transaction(async (tx) => {
+    const result = await this.db.transaction(async (tx) => {
       const [{ subject_id }] = await tx
         .insert(schema.ownerSubjectTable)
         .values({
@@ -82,5 +81,3 @@ export class AuthService {
     return result;
   }
 }
-
-export { AuthService as AuthHelper };

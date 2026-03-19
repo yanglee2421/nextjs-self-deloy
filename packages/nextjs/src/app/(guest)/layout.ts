@@ -1,12 +1,12 @@
+import { NavigateHelper } from "@/shared/factories/services/navigate";
+import { serviceContainer } from "@/shared/instances/service";
 import React from "react";
-import { RouteHelper } from "@/shared/server";
-import { NavigateHelper } from "@/shared/server/navigate";
 
-const { sessionHelper } = RouteHelper.instance;
+const { session } = serviceContainer;
 
 export default async function GuestLayout(props: React.PropsWithChildren) {
   try {
-    await sessionHelper.verifySession(true);
+    await session.cookieVerifySession(true);
   } catch (error) {
     console.error(error);
 

@@ -6,4 +6,10 @@ export default defineConfig({
       attributes: ["custom-class"],
     },
   },
+  lint: {
+    plugins: ["eslint", "oxc", "typescript"],
+    rules: {
+      "consistent-type-imports": "error",
+    },
+  },
 });

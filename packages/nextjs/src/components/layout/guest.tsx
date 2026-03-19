@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
-import Image from "next/image";
 import { calculateIsEl } from "@/shared/client/dom";
+import Image from "next/image";
+import React from "react";
 
 const useResizeObserver = <TEl extends Element>() => {
   const [inlineSize, setInlineSize] = React.useState(0);

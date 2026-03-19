@@ -1,6 +1,6 @@
 "use client";
 import { ModeToggle } from "@/components/theme";
-import { UserView } from "@/db/schema";
+import type { UserView } from "@/db/schema";
 import { AuthContext } from "@/shared/client/AuthContext";
 import { usePathname } from "next/navigation";
 import React from "react";

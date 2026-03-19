@@ -1,4 +1,4 @@
-import { DB } from "@/db";
+import type { DB } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
 
@@ -36,22 +36,14 @@ export class FeedbackService {
     const rows = await this.#database
       .select()
       .from(schema.userFeedbackTable)
-      .where(
-        feedbackStatus
-          ? sql.eq(schema.userFeedbackTable.status, feedbackStatus)
-          : undefined,
-      )
+      .where(feedbackStatus ? sql.eq(schema.userFeedbackTable.status, feedbackStatus) : undefined)
       .offset(pageIndex * pageSize)
       .limit(pageSize);
 
     const [{ total }] = await this.#database
       .select({ total: sql.count() })
       .from(schema.userFeedbackTable)
-      .where(
-        feedbackStatus
-          ? sql.eq(schema.userFeedbackTable.status, feedbackStatus)
-          : undefined,
-      )
+      .where(feedbackStatus ? sql.eq(schema.userFeedbackTable.status, feedbackStatus) : undefined)
       .limit(1);
 
     return { rows, total };
