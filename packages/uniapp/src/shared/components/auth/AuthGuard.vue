@@ -4,8 +4,6 @@ import NavigateToLogin from "./NavigateToLogin.vue";
 const props = defineProps<{
   shouldPass: boolean;
 }>();
-
-console.log("props.shouldPass", props.shouldPass);
 </script>
 <script lang="ts">
 export default {

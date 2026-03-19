@@ -1,4 +1,4 @@
-import { atOneOrThrow } from "@/shared/functions/array";
+import { atFirstOrThrow } from "@/shared/functions/array";
 import { getJWTFromAuthorizationHeader } from "@/shared/functions/jwt";
 import { factory } from "@/shared/instances/factory";
 import { accessJWT } from "@/shared/instances/middleware";
@@ -31,7 +31,7 @@ export const createAuthApp = () => {
       const { phone, password } = ctx.req.valid("json");
       const helper = ctx.var.service;
       const users = await helper.auth.register(phone, password);
-      const user = atOneOrThrow(users);
+      const user = atFirstOrThrow(users);
       const { refreshToken, session } = await helper.session.jwtOpenSession(user.id);
       const accessToken = await helper.jwt.signAccessToken({
         userId: user.id,
@@ -61,7 +61,7 @@ export const createAuthApp = () => {
       const payloadData = Reflect.get(Object(payload), "data");
       const { userId } = jwtPayload.parse(payloadData);
       const users = await container.user.read(userId);
-      const user = atOneOrThrow(users);
+      const user = atFirstOrThrow(users);
 
       return ctx.json(user);
     });

@@ -16,12 +16,8 @@ const { setRefreshToken, setAccessToken } = useAuthStore();
 
 const handleScanQRCode = () => {
   uni.scanCode({
-    success: (res) => {
-      console.log(res);
-    },
-    fail: (err) => {
-      console.error(err);
-    },
+    success: (res) => {},
+    fail: (err) => {},
   });
 };
 
@@ -36,12 +32,8 @@ const handleLogout = () => {
     <view class="box-border">
       <WdNavbar title="登录" safe-area-inset-top />
       <view class="flex flex-col gap-3 border p-4">
-        <WdButton icon="qrcode" @click="handleScanQRCode" size="large"
-          >扫码</WdButton
-        >
-        <WdButton @click="handleLogout" size="large" type="error" icon="logout"
-          >退出账户</WdButton
-        >
+        <WdButton icon="qrcode" @click="handleScanQRCode" size="large">扫码</WdButton>
+        <WdButton @click="handleLogout" size="large" type="error" icon="logout">退出账户</WdButton>
       </view>
     </view>
   </AuthWrapper>

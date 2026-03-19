@@ -26,7 +26,7 @@ export const useWhoami = () => {
   const retryCounter = new RetryCounter(1);
 
   const result = useRetriableRequest(createMeAlovaInstance, {
-    immediate: true,
+    immediate: false,
     retry: (error) => {
       const statusCode = Reflect.get(Object(error), "statusCode");
 

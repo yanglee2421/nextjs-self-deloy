@@ -1,7 +1,7 @@
 import type { DB } from "@/db";
 import * as schema from "@/db/schema";
 import type { JWT } from "@/shared/factories/services/jwt";
-import { atOneOrThrow } from "@/shared/functions/array";
+import { atFirstOrThrow } from "@/shared/functions/array";
 import { isClamped } from "@/shared/functions/math";
 import * as sql from "drizzle-orm";
 import { HTTPException } from "hono/http-exception";
@@ -95,7 +95,7 @@ export class SessionService {
   async cookieOpenSession(userId: number) {
     const expiresAt = new Date(Date.now() + this.expiresIn);
     const sessions = await this.dbCreate(userId, expiresAt.toISOString());
-    const session = atOneOrThrow(sessions);
+    const session = atFirstOrThrow(sessions);
 
     await this.cookieUpsert(session.id, expiresAt);
   }
@@ -129,7 +129,7 @@ export class SessionService {
 
     const sessionId = await this.cookieRead();
     const sessions = await this.dbRead(sessionId);
-    const session = atOneOrThrow(sessions, NavigateService.navigateToLogin);
+    const session = atFirstOrThrow(sessions, NavigateService.navigateToLogin);
 
     const expired = isExpired(session);
     const stale = isStale(session, this.stableIn);
@@ -147,7 +147,7 @@ export class SessionService {
     if (isInRSC) return session;
 
     const newSessions = await this.cookieUpdateSession();
-    const newSession = atOneOrThrow(newSessions, NavigateService.navigateToLogin);
+    const newSession = atFirstOrThrow(newSessions, NavigateService.navigateToLogin);
 
     return newSession;
   }
@@ -155,7 +155,7 @@ export class SessionService {
   async jwtOpenSession(userId: number) {
     const expiresAt = new Date(Date.now() + this.expiresIn);
     const sessions = await this.dbCreate(userId, expiresAt.toISOString());
-    const session = atOneOrThrow(sessions);
+    const session = atFirstOrThrow(sessions);
     const refreshToken = await this.jwt.signRefreshToken({
       userId,
       sessionId: session.id,
@@ -172,7 +172,7 @@ export class SessionService {
     const { sessionId } = await this.jwt.verifyRefreshToken(token);
     const expiresAt = new Date(Date.now() + this.expiresIn);
     const sessions = await this.dbUpdate(sessionId, expiresAt.toISOString());
-    const session = atOneOrThrow(sessions);
+    const session = atFirstOrThrow(sessions);
 
     return this.jwt.signRefreshToken({
       userId: session.user_id,
@@ -186,7 +186,7 @@ export class SessionService {
 
     const { sessionId } = await this.jwt.verifyRefreshToken(token);
     const sessions = await this.dbRead(sessionId);
-    const session = atOneOrThrow(sessions, () => new HTTPException(401));
+    const session = atFirstOrThrow(sessions, () => new HTTPException(401));
 
     if (isExpired(session)) {
       await this.dbDelete(sessionId);

@@ -1,4 +1,4 @@
-export const atOneOrThrow = <TElement, TError extends Error>(
+export const atFirstOrThrow = <TElement, TError extends Error>(
   list: TElement[],
   createError?: () => TError,
 ): TElement => {

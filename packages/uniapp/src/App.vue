@@ -4,7 +4,7 @@ import { useWhoami } from "./shared/hooks/auth";
 import { useAuthStore } from "./shared/hooks/useAuthStore";
 
 onLaunch(() => {});
-const { data, loading } = useWhoami();
+const { data, loading, send, abort } = useWhoami();
 const store = useAuthStore();
 
 const showLoading = computed(() => {
@@ -23,6 +23,16 @@ const hasUser = computed(() => {
   if (!refreshToken) return false;
 
   return !!dataValue;
+});
+
+watchEffect(() => {
+  const refreshToken = store.refreshToken;
+
+  if (refreshToken) {
+    send();
+  } else {
+    abort();
+  }
 });
 
 provide(WHOAMI_DATA, hasUser);

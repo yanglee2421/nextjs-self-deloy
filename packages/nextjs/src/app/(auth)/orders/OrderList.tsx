@@ -137,9 +137,7 @@ export const OrderList = () => {
     <Card className="pb-0">
       <CardHeader>
         <CardTitle>订单列表</CardTitle>
-        <CardDescription>
-          这里展示了系统中的充电订单信息，可以进行查看和管理
-        </CardDescription>
+        <CardDescription>这里展示了系统中的充电订单信息，可以进行查看和管理</CardDescription>
         <CardAction>
           <Button
             variant={"outline"}
@@ -169,8 +167,7 @@ export const OrderList = () => {
           <TableFieldGrid>
             <form.Field name="orderSn">
               {(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
                 return (
                   <Field data-invalid={isInvalid}>
@@ -181,25 +178,19 @@ export const OrderList = () => {
                       onBlur={field.handleBlur}
                       placeholder="搜索订单号"
                     />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
+                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
               }}
             </form.Field>
             <form.Field name="orderStatus">
               {(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
 
                 return (
                   <Field data-invalid={isInvalid}>
                     <FieldLabel>订单状态</FieldLabel>
-                    <Select
-                      value={field.state.value || "all"}
-                      onValueChange={field.handleChange}
-                    >
+                    <Select value={field.state.value || "all"} onValueChange={field.handleChange}>
                       <SelectTrigger>
                         <SelectValue placeholder="订单状态" />
                       </SelectTrigger>
@@ -214,9 +205,7 @@ export const OrderList = () => {
                         </SelectGroup>
                       </SelectContent>
                     </Select>
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
+                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
               }}
@@ -232,8 +221,6 @@ export const OrderList = () => {
                         to: endDateField.state.value || void 0,
                       }}
                       onValueChange={(value) => {
-                        console.log("onValueChange");
-
                         field.handleChange(value?.from || null);
                         endDateField.handleChange(value?.to || null);
                       }}
@@ -247,9 +234,7 @@ export const OrderList = () => {
         </form>
       </CardContent>
       <TableButtonContainer>
-        <form.Subscribe
-          selector={(state) => [state.canSubmit, state.isSubmitting]}
-        >
+        <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
             <Button type="submit" form={formId} disabled={!canSubmit}>
               <SpinnerWrapper isLoading={isSubmitting}>
