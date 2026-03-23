@@ -12,7 +12,9 @@ import { SessionService } from "@/shared/factories/services/session";
 import { SocketService } from "@/shared/factories/services/socket";
 import { UserService } from "@/shared/factories/services/user";
 
-const connectionString = "postgresql://postgres:test123456@localhost:5432/postgres";
+// const connectionString = "postgresql://postgres:test123456@localhost:5432/postgres";
+const connectionString =
+  "postgresql://dev:-postgresql2026@pgm-bp18b9078f65495bno.pg.rds.aliyuncs.com:5432/postgres";
 const db = createDB(connectionString);
 const jwt = new JWT(
   process.env.ACCESS_TOKEN_SECRET || "default_access_token_secret",
