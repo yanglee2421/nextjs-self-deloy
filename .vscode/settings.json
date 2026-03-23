@@ -30,7 +30,7 @@
     "**/manifest.json": "jsonc",
   },
 
-  "js/ts.experimental.useTsgo": false,
+  "js/ts.experimental.useTsgo": true,
   "[vue]": {
     "editor.defaultFormatter": "oxc.oxc-vscode",
   },

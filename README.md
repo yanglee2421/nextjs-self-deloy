@@ -41,3 +41,15 @@ pnpm -F nextjs start
 ```sql
 GRANT ALL ON SCHEMA public TO [YOUR_USER_NAME];
 ```
+
+或者自行建库，不使用默认库
+
+```sql
+CREATE DATABASE [YOUR_NEW_DATABASE]
+```
+
+若需要将数据库指定给其它用户
+
+```sql
+CREATE DATABASE my_new_db OWNER another_user;
+```
