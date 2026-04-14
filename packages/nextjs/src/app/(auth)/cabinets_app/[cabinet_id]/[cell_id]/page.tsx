@@ -19,8 +19,8 @@ export default function CabinetsAppPage() {
         {Array.from({ length: 24 }).map((_, i) => (
           <Item key={i} variant={"outline"}>
             <ItemHeader>#{i}</ItemHeader>
-            <ItemMedia>
-              <BatteryCharging className="animate-bounce" />
+            <ItemMedia className="animate-bounce">
+              <BatteryCharging />
             </ItemMedia>
             <ItemContent>
               <ItemTitle>99%</ItemTitle>
