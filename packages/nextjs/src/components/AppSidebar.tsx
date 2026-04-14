@@ -25,6 +25,20 @@ const data = {
   versions: ["1.0.1", "2.0.0-beta1"],
   navMain: [
     {
+      title: "块式视图",
+      url: "#",
+      items: [
+        {
+          title: "充电柜列表(块式)",
+          url: "/cabinets_app",
+        },
+        {
+          title: "新增插座",
+          url: "/cabinets_app/new",
+        },
+      ],
+    },
+    {
       title: "用户管理",
       url: "#",
       items: [
@@ -52,20 +66,6 @@ const data = {
         },
       ],
     },
-    // {
-    //   title: "插座管理",
-    //   url: "#",
-    //   items: [
-    //     {
-    //       title: "插座列表",
-    //       url: "/sockets",
-    //     },
-    //     {
-    //       title: "新增插座",
-    //       url: "/sockets/new",
-    //     },
-    //   ],
-    // },
     {
       title: "订单管理",
       url: "#",

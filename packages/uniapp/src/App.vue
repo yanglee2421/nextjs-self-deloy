@@ -11,7 +11,9 @@ const showLoading = computed(() => {
   const refreshToken = store.refreshToken;
   const loadingValue = toValue(loading);
 
-  if (!refreshToken) return false;
+  if (!refreshToken) {
+    return false;
+  }
 
   return loadingValue;
 });
@@ -20,15 +22,23 @@ const hasUser = computed(() => {
   const refreshToken = store.refreshToken;
   const dataValue = toValue(data);
 
-  if (!refreshToken) return false;
+  if (!refreshToken) {
+    return false;
+  }
 
   return !!dataValue;
 });
 
-watchEffect(() => {
+const hasRefreshToken = computed(() => {
   const refreshToken = store.refreshToken;
 
-  if (refreshToken) {
+  return !!refreshToken;
+});
+
+watchEffect(() => {
+  const enableQuery = toValue(hasRefreshToken);
+
+  if (enableQuery) {
     send();
   } else {
     abort();
