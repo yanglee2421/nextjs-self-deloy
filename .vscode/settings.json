@@ -1,8 +1,7 @@
 {
   // Auto fix
   "editor.codeActionsOnSave": {
-    "source.organizeImports": "explicit",
-    "source.fixAll.oxc": "explicit"
+    "source.organizeImports": "explicit"
   },
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.formatOnSave": true,
@@ -30,6 +29,6 @@
     "**/manifest.json": "jsonc"
   },
 
-  "js/ts.experimental.useTsgo": true,
+  "js/ts.experimental.useTsgo": false,
   "css.lint.unknownAtRules": "ignore"
 }

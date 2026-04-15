@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
@@ -14,7 +15,9 @@ import { loginSchema, LoginValues } from "@/shared/instances/schema";
 import { loginAction } from "@/shared/server/action";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
 import { toast } from "sonner";
+import { Spinner } from "./ui/spinner";
 
 export function LoginForm({
   className,
@@ -56,7 +59,17 @@ export function LoginForm({
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />
           </div>
-          <form className="p-6 md:p-8">
+          <form
+            className="p-6 md:p-8"
+            onSubmit={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              form.handleSubmit();
+            }}
+            onReset={() => {
+              form.reset();
+            }}
+          >
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">欢迎回来</h1>
@@ -64,30 +77,70 @@ export function LoginForm({
                   登录你的 Acme Inc 账户
                 </p>
               </div>
-              <Field>
-                <FieldLabel htmlFor="email">手机号</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="name@example.com"
-                  required
-                />
-              </Field>
-              <Field>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">密码</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto text-sm underline-offset-2 hover:underline"
-                  >
-                    忘记密码？
-                  </a>
-                </div>
-                <Input id="password" type="password" required />
-              </Field>
-              <Field>
-                <Button type="submit">登录</Button>
-              </Field>
+              <form.Field name="phone">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <FieldLabel>手机号</FieldLabel>
+                      <Input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
+                        placeholder="name@example.com"
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Field name="password">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <div className="flex items-center">
+                        <FieldLabel>密码</FieldLabel>
+                        <a
+                          href="#"
+                          className="ml-auto text-sm underline-offset-2 hover:underline"
+                        >
+                          忘记密码？
+                        </a>
+                      </div>
+                      <Input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
+                        type="password"
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
+              <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
+                {([canSubmit, isSubmitting]) => {
+                  return (
+                    <Field>
+                      <Button type="submit" disabled={!canSubmit}>
+                        {isSubmitting && <Spinner />}
+                        登录
+                      </Button>
+                    </Field>
+                  );
+                }}
+              </form.Subscribe>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 或使用以下方式继续
               </FieldSeparator>
@@ -121,15 +174,15 @@ export function LoginForm({
                 </Button>
               </Field>
               <FieldDescription className="text-center">
-                还没有账号？<a href="#">立即注册</a>
+                还没有账号？<Link href="/signup">立即注册</Link>
               </FieldDescription>
             </FieldGroup>
           </form>
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        点击继续即表示你同意我们的<a href="#">服务条款</a>和
-        <a href="#">隐私政策</a>。
+        点击继续即表示你同意我们的<Link href="#">服务条款</Link>和
+        <Link href="#">隐私政策</Link>。
       </FieldDescription>
     </div>
   );
