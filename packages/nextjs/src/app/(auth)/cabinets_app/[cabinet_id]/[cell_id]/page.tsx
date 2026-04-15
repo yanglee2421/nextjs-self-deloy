@@ -13,9 +13,9 @@ import { BatteryCharging } from "lucide-react";
 
 export default function CabinetsAppPage() {
   return (
-    <div>
+    <div className="p-6">
       <div></div>
-      <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
         {Array.from({ length: 24 }).map((_, i) => (
           <Item key={i} variant={"outline"}>
             <ItemHeader>#{i}</ItemHeader>

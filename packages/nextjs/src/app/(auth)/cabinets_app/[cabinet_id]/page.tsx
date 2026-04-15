@@ -141,11 +141,11 @@ export default function CabinetsAppPage() {
   ]);
 
   return (
-    <div>
+    <div className="p-6">
       <div></div>
       <h1>16351351</h1>
-      <Separator></Separator>
-      <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+      <Separator className="my-3"></Separator>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
         {list.map((item, i) => (
           <Card key={i}>
             <CardHeader>

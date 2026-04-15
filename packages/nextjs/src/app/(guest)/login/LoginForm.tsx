@@ -1,10 +1,6 @@
 "use client";
+import { Divider } from "@/components/divider";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import Link from "next/link";
-import { useForm } from "@tanstack/react-form";
-import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
 import {
   Field,
   FieldDescription,
@@ -14,23 +10,17 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { zhCN } from "zod/locales";
-import { toast } from "sonner";
-import { Divider } from "@/components/divider";
+import { Input } from "@/components/ui/input";
+import { LoginValues, loginSchema } from "@/shared/instances/schema";
 import { loginAction } from "@/shared/server/action";
-
-z.config(zhCN());
-
-type FormValues = z.infer<typeof formSchema>;
-
-const formSchema = z.object({
-  phone: z.string().length(11),
-  password: z.string().min(6),
-});
+import { useForm } from "@tanstack/react-form";
+import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
+import { toast } from "sonner";
 
 export const LoginForm = () => {
   const login = useMutation({
-    mutationFn: async (values: FormValues) => {
+    mutationFn: async (values: LoginValues) => {
       const data = await loginAction(values.phone, values.password);
 
       return data;
@@ -43,7 +33,7 @@ export const LoginForm = () => {
       password: "",
     },
     validators: {
-      onChange: formSchema,
+      onChange: loginSchema,
     },
     onSubmit: async ({ value }) => {
       await login.mutateAsync(value, {

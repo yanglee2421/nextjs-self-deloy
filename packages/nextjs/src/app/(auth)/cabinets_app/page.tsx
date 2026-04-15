@@ -62,7 +62,7 @@ export default function CabinetsAppPage() {
               </CardAction>
               <CardDescription>{item.desc}</CardDescription>
             </CardHeader>
-            <CardFooter>
+            <CardFooter className="mt-auto">
               <Button className="w-full" asChild>
                 <Link href={`/cabinets_app/${i + 1}`}>查看</Link>
               </Button>
