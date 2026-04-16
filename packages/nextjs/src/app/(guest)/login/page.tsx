@@ -1,11 +1,11 @@
 import { GuestLayout } from "@/components/layout/guest";
-import { LoginForm } from "./LoginForm";
 import type { Metadata } from "next";
+import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = {
-  title: "登录 - 紫云充电",
+  title: "登录 - 紫云电仓",
   description:
-    "紫云充电是一个充电桩管理系统，提供充电桩的监控、管理和数据分析功能。",
+    "紫云电仓是一个锂电池充电管理系统，提供充电柜的监控、管理和数据分析功能。",
 };
 
 export default function LoginPage() {
