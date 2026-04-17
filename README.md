@@ -32,6 +32,12 @@ pnpm -F nextjs start
 
 ## 部署
 
+```bash
+docker-compose up -d --build
+```
+
+### NOTE
+
 在PostgreSQL 15版本之前，公共模式（PUBLIC schema）的默认权限较为宽松，任何用户都可以在公共模式中创建表。然而，这一行为在PostgreSQL 15中得到了限制，现在只有数据库所有者才能在公共模式中创建对象。
 
 解决方案
@@ -52,8 +58,4 @@ CREATE DATABASE [YOUR_NEW_DATABASE]
 
 ```sql
 CREATE DATABASE my_new_db OWNER another_user;
-```
-
-```bash
-docker-compose up -d --build
 ```

@@ -1,5 +1,7 @@
 services:
   nextjs_app:
+    env_file:
+      - ".env"
     build: .
     container_name: nextjs_app
     restart: always
