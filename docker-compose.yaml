@@ -2,29 +2,33 @@ services:
   database:
     image: postgres:18-alpine
     container_name: pgsql
-    restart: always
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: 123456
       POSTGRES_DB: mydatabase
-    volumes:
-      - pgdata:/var/lib/postgresql/data
+    restart: always
+    mem_limit: 2g
 
   nextjs_app:
-    # env_file:
-    #   - ".env"
-    environment:
-      DATABASE_URL: "postgres://admin:123456@database:5432/mydatabase"
     build:
       context: .
       args:
         DATABASE_URL: "postgres://admin:123456@database:5432/mydatabase"
     container_name: nextjs_app
-    restart: always
     expose:
       - "3000"
+    # env_file:
+    #   - ".env"
+    environment:
+      DATABASE_URL: "postgres://admin:123456@database:5432/mydatabase"
     depends_on:
       - database
+    restart: always
+    mem_limit: 2g
 
   nginx:
     image: nginx:stable-alpine
@@ -37,6 +41,7 @@ services:
       - ./certs:/etc/nginx/certs:ro
     depends_on:
       - nextjs_app
+    mem_limit: 512m
 
 networks:
   app_net:

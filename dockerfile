@@ -16,7 +16,6 @@ WORKDIR /app
 COPY --from=deps /app .
 COPY . .
 RUN corepack enable pnpm
-RUN pnpm -F nextjs db:generate
 RUN pnpm -F nextjs build
 
 # ---- Stage 3: runner ----
