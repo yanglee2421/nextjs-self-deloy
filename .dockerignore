@@ -1,2 +1,4 @@
 node_modules
-packages/uniapp
+packages/uniapp/
+.next/
+.vscode/

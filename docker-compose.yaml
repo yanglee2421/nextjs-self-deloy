@@ -7,7 +7,7 @@ services:
       - "3000"
 
   nginx:
-    image: nginx
+    image: nginx:stable-alpine
     container_name: nginx_proxy
     ports:
       - "80:80"
