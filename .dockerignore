@@ -1,4 +1,13 @@
-node_modules
-packages/uniapp/
-.next/
+**/node_modules
+**/.next
+
 .vscode/
+certs/
+packages/uniapp/
+.editorconfig
+.gitignore
+.prettierignore
+.prettierrc.yml
+LICENSE
+nginx.conf
+README.md

@@ -1,10 +1,6 @@
 "use client";
+import { Divider } from "@/components/divider";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import Link from "next/link";
-import { useForm } from "@tanstack/react-form";
-import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
 import {
   Field,
   FieldDescription,
@@ -14,10 +10,15 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { zhCN } from "zod/locales";
-import { toast } from "sonner";
-import { Divider } from "@/components/divider";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { signupAction } from "@/shared/server/action";
+import { useForm } from "@tanstack/react-form";
+import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
+import { toast } from "sonner";
+import { z } from "zod";
+import { zhCN } from "zod/locales";
 
 z.config(zhCN());
 
@@ -148,9 +149,12 @@ export const SignupForm = () => {
             }}
           </form.Field>
           <Field>
-            <form.Subscribe selector={(store) => store.canSubmit}>
-              {(canSubmit) => (
+            <form.Subscribe
+              selector={(store) => [store.canSubmit, store.isSubmitting]}
+            >
+              {([canSubmit, isSubmitting]) => (
                 <Button type="submit" disabled={!canSubmit}>
+                  {isSubmitting && <Spinner />}
                   注册
                 </Button>
               )}

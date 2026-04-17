@@ -1,66 +1,155 @@
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+"use client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useSignup } from "@/hooks/auth";
+import { cn } from "@/lib/utils";
+import { signupSchema } from "@/shared/instances/schema";
+import { useForm } from "@tanstack/react-form";
+import Link from "next/link";
+import { toast } from "sonner";
+import { Spinner } from "./ui/spinner";
 
-export function SignupForm({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+type SignupFormProps = React.ComponentProps<"div">;
+
+export const SignupForm = ({ className, ...props }: SignupFormProps) => {
+  const signupMutation = useSignup();
+
+  const form = useForm({
+    defaultValues: {
+      phone: "",
+      password: "",
+      confirmPassword: "",
+    },
+    validators: {
+      onChange: signupSchema,
+    },
+    onSubmit: async ({ value }) => {
+      await signupMutation.mutateAsync(value, {
+        onError(error) {
+          toast.error(error.message);
+        },
+      });
+    },
+  });
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8">
+          <form
+            className="p-6 md:p-8"
+            onSubmit={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              form.handleSubmit();
+            }}
+            onReset={() => {
+              form.reset();
+            }}
+            noValidate
+          >
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <h1 className="text-2xl font-bold">Create your account</h1>
-                <p className="text-sm text-balance text-muted-foreground">
-                  Enter your email below to create your account
+                <h1 className="text-2xl font-bold">创建账户</h1>
+                <p className="text-muted-foreground text-sm text-balance">
+                  请输入你的邮箱以完成注册
                 </p>
               </div>
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                />
-                <FieldDescription>
-                  We&apos;ll use this to contact you. We will not share your
-                  email with anyone else.
-                </FieldDescription>
-              </Field>
+              <form.Field name="phone">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid;
+
+                  return (
+                    <Field>
+                      <FieldLabel>邮箱</FieldLabel>
+                      <Input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
+                      />
+                      <FieldDescription>
+                        我们会使用这个邮箱与你联系，不会将你的邮箱分享给其他人。
+                      </FieldDescription>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  );
+                }}
+              </form.Field>
               <Field>
                 <Field className="grid grid-cols-2 gap-4">
-                  <Field>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
-                    <Input id="password" type="password" required />
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="confirm-password">
-                      Confirm Password
-                    </FieldLabel>
-                    <Input id="confirm-password" type="password" required />
-                  </Field>
+                  <form.Field name="password">
+                    {(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+
+                      return (
+                        <Field>
+                          <FieldLabel htmlFor="password">密码</FieldLabel>
+                          <Input
+                            value={field.state.value}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            onBlur={field.handleBlur}
+                            aria-invalid={isInvalid}
+                            type="password"
+                            required
+                          />
+                        </Field>
+                      );
+                    }}
+                  </form.Field>
+                  <form.Field name="confirmPassword">
+                    {(field) => {
+                      const isInvalid =
+                        field.state.meta.isTouched && !field.state.meta.isValid;
+
+                      return (
+                        <Field>
+                          <FieldLabel htmlFor="confirm-password">
+                            确认密码
+                          </FieldLabel>
+                          <Input
+                            value={field.state.value}
+                            onChange={(e) => field.handleChange(e.target.value)}
+                            onBlur={field.handleBlur}
+                            aria-invalid={isInvalid}
+                            type="password"
+                          />
+                        </Field>
+                      );
+                    }}
+                  </form.Field>
                 </Field>
-                <FieldDescription>
-                  Must be at least 8 characters long.
-                </FieldDescription>
+                <FieldDescription>密码长度至少为 8 位。</FieldDescription>
               </Field>
-              <Field>
-                <Button type="submit">Create Account</Button>
-              </Field>
+              <form.Subscribe
+                selector={(store) => [store.canSubmit, store.isSubmitting]}
+              >
+                {([canSubmit, isSubmitting]) => {
+                  return (
+                    <Field>
+                      <Button type="submit" disabled={!canSubmit}>
+                        {isSubmitting && <Spinner />}
+                        创建账户
+                      </Button>
+                    </Field>
+                  );
+                }}
+              </form.Subscribe>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                Or continue with
+                或使用以下方式继续
               </FieldSeparator>
               <Field className="grid grid-cols-3 gap-4">
                 <Button variant="outline" type="button">
@@ -70,7 +159,7 @@ export function SignupForm({
                       fill="currentColor"
                     />
                   </svg>
-                  <span className="sr-only">Sign up with Apple</span>
+                  <span className="sr-only">使用 Apple 注册</span>
                 </Button>
                 <Button variant="outline" type="button">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -79,7 +168,7 @@ export function SignupForm({
                       fill="currentColor"
                     />
                   </svg>
-                  <span className="sr-only">Sign up with Google</span>
+                  <span className="sr-only">使用 Google 注册</span>
                 </Button>
                 <Button variant="outline" type="button">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -88,27 +177,27 @@ export function SignupForm({
                       fill="currentColor"
                     />
                   </svg>
-                  <span className="sr-only">Sign up with Meta</span>
+                  <span className="sr-only">使用 Meta 注册</span>
                 </Button>
               </Field>
               <FieldDescription className="text-center">
-                Already have an account? <a href="#">Sign in</a>
+                已有账户？<Link href="/login">立即登录</Link>
               </FieldDescription>
             </FieldGroup>
           </form>
-          <div className="relative hidden bg-muted md:block">
+          <div className="bg-muted relative hidden md:block">
             <img
               src="/placeholder.svg"
-              alt="Image"
+              alt="注册页配图"
               className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
             />
           </div>
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#">Terms of Service</a>{" "}
-        and <a href="#">Privacy Policy</a>.
+        点击继续即表示你同意我们的 <a href="#">服务条款</a> 和{" "}
+        <a href="#">隐私政策</a>。
       </FieldDescription>
     </div>
-  )
-}
+  );
+};
