@@ -12,9 +12,7 @@ import { SessionService } from "@/shared/factories/services/session";
 import { SocketService } from "@/shared/factories/services/socket";
 import { UserService } from "@/shared/factories/services/user";
 
-const DEFAULT_DATABASE_URL =
-  "postgresql://postgres:test123456@localhost:5432/postgres";
-const connectionString = process.env.PGDB_URL || DEFAULT_DATABASE_URL;
+const connectionString = process.env.DATABASE_URL!;
 const db = createDB(connectionString);
 const jwt = new JWT(
   process.env.ACCESS_TOKEN_SECRET || "default_access_token_secret",
