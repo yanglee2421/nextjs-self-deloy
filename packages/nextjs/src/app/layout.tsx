@@ -1,9 +1,9 @@
 import { QueryProvider } from "@/components/query";
-import { ThemeProvider } from "@/components/theme";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { Metadata } from "next";
+import { ThemeProvider } from "next-themes";
 import { Figtree } from "next/font/google";
 import React from "react";
 import "./globals.css";

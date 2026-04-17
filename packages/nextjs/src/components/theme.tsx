@@ -1,6 +1,4 @@
 "use client";
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -8,15 +6,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import React from "react";
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-
-export const ThemeProvider = ({
-  children,
-  ...props
-}: React.ComponentProps<typeof NextThemesProvider>) => {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
-};
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
 
 export const ModeToggle = () => {
   const { setTheme } = useTheme();

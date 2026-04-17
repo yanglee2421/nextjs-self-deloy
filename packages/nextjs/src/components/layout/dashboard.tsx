@@ -1,10 +1,6 @@
 "use client";
-import { ModeToggle } from "@/components/theme";
-import type { UserView } from "@/db/schema";
-import { AuthContext } from "@/shared/client/AuthContext";
 import { usePathname } from "next/navigation";
 import React from "react";
-import { AppSidebar } from "../AppSidebar";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,8 +9,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
-import { Separator } from "../ui/separator";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "../ui/sidebar";
 
 type SegmentProps = {
   segment: string;
@@ -43,7 +37,7 @@ const Segment = ({ segment }: SegmentProps) => {
   }
 };
 
-const AppBreadcrumb = () => {
+export const AppBreadcrumb = () => {
   const pathname = usePathname();
 
   const segments = pathname.split("/").filter(Boolean);
@@ -74,34 +68,5 @@ const AppBreadcrumb = () => {
         })}
       </BreadcrumbList>
     </Breadcrumb>
-  );
-};
-
-type DashboardLayoutProps = React.PropsWithChildren<{
-  user: UserView;
-}>;
-
-export const DashboardLayout = (props: DashboardLayoutProps) => {
-  return (
-    <AuthContext value={{ user: props.user }}>
-      <SidebarProvider>
-        <AppSidebar />
-        <SidebarInset className="min-w-0">
-          <header className="bg-background sticky top-0 z-30 flex h-16 shrink-0 items-center gap-2 border-b px-4">
-            <SidebarTrigger className="-ml-1" />
-            <Separator
-              orientation="vertical"
-              className="mr-2 data-[orientation=vertical]:h-4"
-            />
-            <AppBreadcrumb />
-            <div className="mx-auto"></div>
-            <ModeToggle />
-          </header>
-          <div className="flex min-w-0 flex-1 flex-col gap-4">
-            {props.children}
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
-    </AuthContext>
   );
 };
