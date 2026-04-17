@@ -25,6 +25,7 @@ export class CabinetService {
       .insert(schema.cabinetTable)
       .values({
         cabinet_code: payload.cabinet_code,
+        owner_subject_id: 1,
       })
       .returning();
   }

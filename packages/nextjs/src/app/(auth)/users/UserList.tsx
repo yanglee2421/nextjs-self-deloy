@@ -154,7 +154,7 @@ export const UserList = () => {
           />
         }
       >
-        <UserTable data={users} total={total} />
+        <UserTable data={[]} total={total} />
       </TableContainer>
     </Card>
   );

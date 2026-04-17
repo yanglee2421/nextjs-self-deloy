@@ -53,3 +53,7 @@ CREATE DATABASE [YOUR_NEW_DATABASE]
 ```sql
 CREATE DATABASE my_new_db OWNER another_user;
 ```
+
+```bash
+docker-compose up -d --build
+```

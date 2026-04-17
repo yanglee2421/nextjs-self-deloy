@@ -1,4 +1,4 @@
-import { type DB } from "@/db";
+import type { DB } from "@/db";
 import * as schema from "@/db/schema";
 import * as sql from "drizzle-orm";
 
