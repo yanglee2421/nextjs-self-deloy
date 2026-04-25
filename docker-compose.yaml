@@ -5,11 +5,12 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: 123456
       POSTGRES_DB: mydatabase
+      PGDATA: /var/lib/postgresql/18/docker
     restart: always
     mem_limit: 2g
 
