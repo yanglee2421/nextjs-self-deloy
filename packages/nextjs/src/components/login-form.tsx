@@ -16,18 +16,23 @@ import { loginSchema } from "@/shared/instances/schema";
 import { loginAction } from "@/shared/server/action";
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import React from "react";
 import { toast } from "sonner";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "./ui/input-group";
 import { Spinner } from "./ui/spinner";
 
 export const LoginForm = ({
   className,
   ...props
 }: React.ComponentProps<"div">) => {
-  const defaultValues: LoginValues = {
-    phone: "",
-    password: "",
-  };
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const loginMutation = useMutation({
     mutationFn: async (values: LoginValues) => {
@@ -36,7 +41,10 @@ export const LoginForm = ({
   });
 
   const form = useForm({
-    defaultValues,
+    defaultValues: {
+      phone: "",
+      password: "",
+    } satisfies LoginValues,
     onSubmit: ({ value }) => {
       return loginMutation.mutateAsync(value, {
         onError: (error) => {
@@ -85,6 +93,8 @@ export const LoginForm = ({
                         onChange={(e) => field.handleChange(e.target.value)}
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
+                        name={field.name}
+                        inputMode="tel"
                       />
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
@@ -109,13 +119,26 @@ export const LoginForm = ({
                           忘记密码？
                         </a>
                       </div>
-                      <Input
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        onBlur={field.handleBlur}
-                        aria-invalid={isInvalid}
-                        type="password"
-                      />
+                      <InputGroup>
+                        <InputGroupInput
+                          value={field.state.value}
+                          onChange={(e) => field.handleChange(e.target.value)}
+                          onBlur={field.handleBlur}
+                          aria-invalid={isInvalid}
+                          name={field.name}
+                          type={showPassword ? "text" : "password"}
+                          inputMode="text"
+                        />
+                        <InputGroupAddon align={"inline-end"}>
+                          <InputGroupButton
+                            onClick={() => {
+                              setShowPassword((previous) => !previous);
+                            }}
+                          >
+                            {showPassword ? <Eye /> : <EyeOff />}
+                          </InputGroupButton>
+                        </InputGroupAddon>
+                      </InputGroup>
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
                       )}
@@ -123,18 +146,18 @@ export const LoginForm = ({
                   );
                 }}
               </form.Field>
-              <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
-                {([canSubmit, isSubmitting]) => {
-                  return (
-                    <Field>
+              <Field>
+                <form.Subscribe selector={(s) => [s.canSubmit, s.isSubmitting]}>
+                  {([canSubmit, isSubmitting]) => {
+                    return (
                       <Button type="submit" disabled={!canSubmit}>
                         {isSubmitting && <Spinner />}
                         登录
                       </Button>
-                    </Field>
-                  );
-                }}
-              </form.Subscribe>
+                    );
+                  }}
+                </form.Subscribe>
+              </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 或使用以下方式继续
               </FieldSeparator>

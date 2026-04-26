@@ -14,13 +14,28 @@ import { useSignup } from "@/hooks/auth";
 import { cn } from "@/lib/utils";
 import { signupSchema } from "@/shared/instances/schema";
 import { useForm } from "@tanstack/react-form";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import React from "react";
 import { toast } from "sonner";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "./ui/input-group";
 import { Spinner } from "./ui/spinner";
 
 type SignupFormProps = React.ComponentProps<"div">;
 
 export const SignupForm = ({ className, ...props }: SignupFormProps) => {
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+
+  const phoneInputId = React.useId();
+  const passwordInputId = React.useId();
+  const confirmPasswordInputId = React.useId();
+
   const signupMutation = useSignup();
 
   const form = useForm({
@@ -71,12 +86,15 @@ export const SignupForm = ({ className, ...props }: SignupFormProps) => {
 
                   return (
                     <Field>
-                      <FieldLabel>手机号码</FieldLabel>
+                      <FieldLabel htmlFor={phoneInputId}>手机号码</FieldLabel>
                       <Input
+                        id={phoneInputId}
                         value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
+                        name={field.name}
+                        inputMode="tel"
                       />
                       <FieldDescription>
                         我们会使用这个手机号码与你联系，不会将你的手机号码分享给其他人。
@@ -96,16 +114,33 @@ export const SignupForm = ({ className, ...props }: SignupFormProps) => {
                         field.state.meta.isTouched && !field.state.meta.isValid;
 
                       return (
-                        <Field>
-                          <FieldLabel htmlFor="password">密码</FieldLabel>
-                          <Input
-                            value={field.state.value}
-                            onChange={(e) => field.handleChange(e.target.value)}
-                            onBlur={field.handleBlur}
-                            aria-invalid={isInvalid}
-                            type="password"
-                            required
-                          />
+                        <Field data-invalid={isInvalid}>
+                          <FieldLabel htmlFor={passwordInputId}>
+                            密码
+                          </FieldLabel>
+                          <InputGroup>
+                            <InputGroupInput
+                              id={passwordInputId}
+                              value={field.state.value}
+                              onChange={(e) =>
+                                field.handleChange(e.target.value)
+                              }
+                              onBlur={field.handleBlur}
+                              aria-invalid={isInvalid}
+                              name={field.name}
+                              type={showPassword ? "text" : "password"}
+                              inputMode="text"
+                            />
+                            <InputGroupAddon align={"inline-end"}>
+                              <InputGroupButton
+                                onClick={() => {
+                                  setShowPassword((previous) => !previous);
+                                }}
+                              >
+                                {showPassword ? <Eye /> : <EyeOff />}
+                              </InputGroupButton>
+                            </InputGroupAddon>
+                          </InputGroup>
                         </Field>
                       );
                     }}
@@ -116,17 +151,35 @@ export const SignupForm = ({ className, ...props }: SignupFormProps) => {
                         field.state.meta.isTouched && !field.state.meta.isValid;
 
                       return (
-                        <Field>
-                          <FieldLabel htmlFor="confirm-password">
+                        <Field data-invalid={isInvalid}>
+                          <FieldLabel htmlFor={confirmPasswordInputId}>
                             确认密码
                           </FieldLabel>
-                          <Input
-                            value={field.state.value}
-                            onChange={(e) => field.handleChange(e.target.value)}
-                            onBlur={field.handleBlur}
-                            aria-invalid={isInvalid}
-                            type="password"
-                          />
+                          <InputGroup>
+                            <InputGroupInput
+                              id={confirmPasswordInputId}
+                              value={field.state.value}
+                              onChange={(e) =>
+                                field.handleChange(e.target.value)
+                              }
+                              onBlur={field.handleBlur}
+                              name={field.name}
+                              aria-invalid={isInvalid}
+                              type={showConfirmPassword ? "text" : "password"}
+                              inputMode="text"
+                            />
+                            <InputGroupAddon align={"inline-end"}>
+                              <InputGroupButton
+                                onClick={() => {
+                                  setShowConfirmPassword(
+                                    (previous) => !previous,
+                                  );
+                                }}
+                              >
+                                {showConfirmPassword ? <Eye /> : <EyeOff />}
+                              </InputGroupButton>
+                            </InputGroupAddon>
+                          </InputGroup>
                         </Field>
                       );
                     }}
