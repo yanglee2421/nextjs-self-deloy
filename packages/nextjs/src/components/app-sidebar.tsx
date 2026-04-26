@@ -28,37 +28,34 @@ import {
   Settings2Icon,
   UsersIcon,
 } from "lucide-react";
+import Link from "next/link";
 import React from "react";
+import { useAppAuth } from "./context/app-auth";
 
 const data = {
-  user: {
-    name: "张三",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   navMain: [
     {
-      title: "Dashboard",
-      url: "#",
+      title: "看板",
+      url: "/",
       icon: <LayoutDashboardIcon />,
     },
     {
-      title: "Lifecycle",
-      url: "#",
+      title: "柜列表-块式",
+      url: "/cabinets_app",
       icon: <ListIcon />,
     },
     {
-      title: "Analytics",
+      title: "数据分析",
       url: "#",
       icon: <ChartBarIcon />,
     },
     {
-      title: "Projects",
+      title: "项目",
       url: "#",
       icon: <FolderIcon />,
     },
     {
-      title: "Team",
+      title: "组织",
       url: "#",
       icon: <UsersIcon />,
     },
@@ -147,7 +144,11 @@ const data = {
   ],
 };
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+type AppSidebarProps = React.ComponentProps<typeof Sidebar>;
+
+export const AppSidebar = ({ ...props }: AppSidebarProps) => {
+  const { user } = useAppAuth();
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -157,10 +158,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <a href="#">
+              <Link href="/">
                 <CommandIcon className="size-5!" />
                 <span className="text-base font-semibold">Acme Inc.</span>
-              </a>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -170,9 +171,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavDocuments items={data.documents} />
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={data.user} />
-      </SidebarFooter>
+      <SidebarFooter>{user && <NavUser user={user} />}</SidebarFooter>
     </Sidebar>
   );
-}
+};

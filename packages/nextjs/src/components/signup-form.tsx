@@ -61,7 +61,7 @@ export const SignupForm = ({ className, ...props }: SignupFormProps) => {
               <div className="flex flex-col items-center gap-2 text-center">
                 <h1 className="text-2xl font-bold">创建账户</h1>
                 <p className="text-muted-foreground text-sm text-balance">
-                  请输入你的邮箱以完成注册
+                  请输入你的手机号码以完成注册
                 </p>
               </div>
               <form.Field name="phone">
@@ -71,7 +71,7 @@ export const SignupForm = ({ className, ...props }: SignupFormProps) => {
 
                   return (
                     <Field>
-                      <FieldLabel>邮箱</FieldLabel>
+                      <FieldLabel>手机号码</FieldLabel>
                       <Input
                         value={field.state.value}
                         onChange={(e) => field.handleChange(e.target.value)}
@@ -79,7 +79,7 @@ export const SignupForm = ({ className, ...props }: SignupFormProps) => {
                         aria-invalid={isInvalid}
                       />
                       <FieldDescription>
-                        我们会使用这个邮箱与你联系，不会将你的邮箱分享给其他人。
+                        我们会使用这个手机号码与你联系，不会将你的手机号码分享给其他人。
                       </FieldDescription>
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
