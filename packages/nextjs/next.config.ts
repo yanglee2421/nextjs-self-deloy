@@ -10,4 +10,5 @@ export default {
           }
         : false,
   },
+  reactCompiler: true,
 } satisfies NextConfig;
