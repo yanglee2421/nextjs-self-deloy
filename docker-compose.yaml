@@ -30,6 +30,7 @@ services:
       context: .
       args:
         DATABASE_URL: "postgres://admin:123456@database:5432/mydatabase"
+    image: nextjs_app
     container_name: nextjs_app
     restart: always
     mem_limit: 2g
