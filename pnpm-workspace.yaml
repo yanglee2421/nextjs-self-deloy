@@ -1,2 +1,10 @@
 packages:
   - "packages/*"
+allowBuilds:
+  "@uni-helper/unocss-preset-uni": true
+  bcrypt: true
+  core-js: true
+  esbuild: true
+  msw: true
+  sharp: true
+  vue-demi: true

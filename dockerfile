@@ -1,24 +1,22 @@
 ARG NODE_VERSION=24-alpine
 
-# ---- Stage 1: deps ----
-FROM node:${NODE_VERSION} AS deps
-WORKDIR /app
-COPY .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/nextjs/package.json ./packages/nextjs/
-RUN corepack enable pnpm
-RUN pnpm i --frozen-lockfile
-
-# ---- Stage 2: build ----
+# ---- Stage 1: build ----
 FROM node:${NODE_VERSION} AS build
 ARG NODE_ENV=production
 ARG DATABASE_URL
 WORKDIR /app
-COPY --from=deps /app .
-COPY . .
+COPY .npmrc .
+COPY package.json .
+COPY pnpm-lock.yaml .
+COPY pnpm-workspace.yaml .
 RUN corepack enable pnpm
-RUN pnpm -F nextjs build
+RUN --mount=type=cache,id=pnpm-store-cache,target=/root/.local/share/pnpm/store/v11 \
+	pnpm fetch
+COPY . .
+RUN --mount=type=cache,id=pnpm-store-cache,target=/root/.local/share/pnpm/store/v11 \
+	pnpm i --frozen-lockfile --offline && pnpm -F nextjs build
 
-# ---- Stage 3: runner ----
+# ---- Stage 2: runner ----
 FROM node:${NODE_VERSION} AS runner
 ENV NODE_ENV=production
 WORKDIR /app
